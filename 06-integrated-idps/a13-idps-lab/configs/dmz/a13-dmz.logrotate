@@ -1,0 +1,10 @@
+/var/log/a13/dns.log /var/log/a13/app-audit.jsonl {
+    daily
+    maxsize 5M
+    rotate 3
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

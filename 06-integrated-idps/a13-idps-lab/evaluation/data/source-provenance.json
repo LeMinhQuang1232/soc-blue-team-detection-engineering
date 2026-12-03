@@ -1,0 +1,13 @@
+{
+  "basis": "User-supplied coursework resources and the SOC evidence backup included in the screenshot archive.",
+  "resource_sha256": {
+    "Do_An_IDPS(2).docx": "b90087b4ac82662e9b32ac5048af08a9ded95de20473fbf4a852a1f86557ac07",
+    "A13_Cai_Dat_4VM_Truoc_Scenario(3).md": "43399d01f1df614c78c4b3e2c78d35a4f8672eb0eb1fcea688a3218535ebe45e",
+    "A13_Huong_Dan_Scenario_S1_S6_Chi_Tiet(3).md": "afb78e33fa538559d3d21c0d692675aa054177cc7d3ac4608038f63b20cc69af",
+    "A13_Evidence_Review.zip": "0464d91f819b4f6e303f33028b5d7e6ec0da48d2c857fa013088c5c57fd831d3"
+  },
+  "soc_backup_sha256": "509ff722433cba8e3352a1b3d345a10305ba01f2c4a2edb12554686ef6a99188",
+  "selected_runs": 18,
+  "public_screenshots": 331,
+  "excluded": "The supporting-private directory, raw backup archive, full raw/normalized logs, SSH keys, credential stores and original private receipts are not published."
+}

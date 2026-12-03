@@ -1,0 +1,14 @@
+# Replace LAB_INTERFACE with the interface verified in ip -br address.
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    LAB_INTERFACE:
+      dhcp4: false
+      dhcp6: false
+      addresses: [192.168.20.10/24]
+      routes:
+        - to: default
+          via: 192.168.20.1
+      nameservers:
+        addresses: [192.168.20.1]

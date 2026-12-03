@@ -1,0 +1,16 @@
+[Unit]
+Description=A13 synthetic web lab
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=a13web
+Group=a13web
+ExecStart=/usr/bin/python3 /opt/a13/web_lab.py
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/a13-web-lab /var/log/a13/app-audit.jsonl /opt/a13/lab-data
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+flowchart TB
+    AG["Windows and DMZ agents"] -->|"TCP 1514 via pfSense"| MGR["Wazuh Manager on SOC"]
+    PF["pfSense filterlog"] -->|"UDP 514 to SOC rsyslog file"| MGR
+    MGR -->|"Archives and FIM alerts"| RUN["A13 runner"]
+    RUN -->|"Detection through custom.jsonl"| MGR
+    MGR -->|"alerts.json: pipeline a13"| LS["Logstash"]
+    RUN -->|"Incident, response and verification: a13_scenario"| LS
+    LS --> ES["Elasticsearch a13-events indexes"]
+    ES --> KIB["Kibana investigation and dashboards"]

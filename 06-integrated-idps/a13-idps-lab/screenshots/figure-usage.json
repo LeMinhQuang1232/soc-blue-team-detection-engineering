@@ -1,0 +1,378 @@
+[
+  {
+    "page": "README.md",
+    "image_id": "290",
+    "title": "Kibana view of the selected positive and negative campaign runs",
+    "analysis": "The dashboard presents the two S6 review runs in an absolute time range. It brings detection, incident, response, and verification records into one view. The displayed document total is a query result, not a count of independent attacks; the underlying experiment labels and source evidence remain in the evaluation pages.",
+    "image_path": "screenshots/10-kibana/A13-KIB-06__saved-dashboard-overview__290.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z;S6_N4_SYNCED_20261126T093425Z"
+  },
+  {
+    "page": "docs/architecture.md",
+    "image_id": "011",
+    "title": "pfSense zone interface assignments",
+    "analysis": "The firewall assigns separate USER, DMZ, and SOC subnets. These interfaces establish the routed boundary used by the experiments. A packet rejected on USER does not subsequently appear at the DMZ sensor, so firewall and DMZ evidence answer different questions.",
+    "image_path": "screenshots/00-environment/A13-ENV-06__pfsense-zone-interfaces__011.png",
+    "run_id": ""
+  },
+  {
+    "page": "docs/architecture.md",
+    "image_id": "007",
+    "title": "Windows operating system and endpoint network",
+    "analysis": "The observed endpoint runs Windows Server 2022 at the USER address. The installation guide also describes a Windows 11 guest option, but the recorded experiments are attributed to the displayed Server endpoint. The physical Windows host remains an administration device.",
+    "image_path": "screenshots/00-environment/A13-ENV-03__windows-os-and-network__007.png",
+    "run_id": ""
+  },
+  {
+    "page": "docs/deployment.md",
+    "image_id": "349",
+    "title": "DMZ configured NTP source and current synchronization",
+    "analysis": "The selected source is the DMZ gateway and Chrony reports a normal state at the review time. This supports current readiness. It does not repair timestamps already recorded during an earlier clock error.",
+    "image_path": "screenshots/14-vm-configuration/A13-CFG-07__dmz-chrony-source-and-current-synchronization__349.png",
+    "run_id": ""
+  },
+  {
+    "page": "docs/deployment.md",
+    "image_id": "017",
+    "title": "SOC core services and agent-health review",
+    "analysis": "This readiness snapshot checks the services and Agent connection state together. Service activity is a prerequisite for collection; the later scenario pages provide the separate evidence that particular test events reached the pipeline.",
+    "image_path": "screenshots/00-environment/A13-ENV-10__soc-services-and-agent-health__017.png",
+    "run_id": ""
+  },
+  {
+    "page": "docs/telemetry-pipeline.md",
+    "image_id": "068",
+    "title": "Direct scenario-event Logstash route",
+    "analysis": "The input is the scenario-direct JSONL file, not Manager alerts. This explains why an A13 incident or verification document can appear in Kibana without a matching native Wazuh alert of the same kind. Sending the same output through both routes would introduce duplication.",
+    "image_path": "screenshots/14-vm-configuration/A13-CFG-14__scenario-direct-pipeline__068.png",
+    "run_id": ""
+  },
+  {
+    "page": "docs/telemetry-pipeline.md",
+    "image_id": "085",
+    "title": "App and Nginx observations of HTTP requests",
+    "analysis": "The paired source records describe different views of the same request. Matching actor, method, URI, status, source/target, and request ID adds context; it does not create two independent HTTP requests. This distinction is required by S5 and by the request-coverage calculation.",
+    "image_path": "screenshots/02-telemetry/A13-TEL-02__app-and-nginx-normalized-request-pairs__085.png",
+    "run_id": "S5_FINAL_TEST_20261124T150250Z"
+  },
+  {
+    "page": "docs/detection-engine.md",
+    "image_id": "075",
+    "title": "Frozen baseline and calibration record",
+    "analysis": "The snapshot fixes the thresholds and URI-frequency reference used by the selected runs. Keeping its ID with each result is essential: S4 post-tuning changes one threshold and must be evaluated under a separate baseline.",
+    "image_path": "screenshots/01-baseline/A13-BASE-02__frozen-baseline-thresholds-and-calibration__075.png",
+    "run_id": ""
+  },
+  {
+    "page": "docs/active-response.md",
+    "image_id": "245",
+    "title": "S6 before, blocked, and recovered verification records",
+    "analysis": "These records preserve the operator checkpoints of the selected S6 response run. They must be read with the client and PF observations, because an operator note and a planned expiry do not independently establish continuous blocking or an exact deletion time.",
+    "image_path": "screenshots/09-response/A13-RSP-01__before-blocked-recovered-verification__245.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  },
+  {
+    "page": "docs/active-response.md",
+    "image_id": "251",
+    "title": "Client connectivity across S6 containment and recovery",
+    "analysis": "The client observations distinguish successful access before containment, failures during the recorded block period, and later recovery. The requests are new connections; an already open state is not a valid substitute. Matching source, service, and run timing are required when joining this image to PF evidence.",
+    "image_path": "screenshots/09-response/A13-RSP-03__client-before-blocked-recovered-a__251.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  },
+  {
+    "page": "docs/active-response.md",
+    "image_id": "351",
+    "title": "Historical local health and Agent receipts during the S6 block window",
+    "analysis": "The archive review found five A13_WIN and seventeen A13_DMZ records in the Manager-receipt interval. It also found a local 127.0.0.1 GET /health returning 200 on DMZ. These are observations at recorded times, not proof that both Agents stayed continuously Active throughout every second of containment.",
+    "image_path": "screenshots/09-response/A13-RSP-05__historical-containment-local-health-and-both-agent-receipts__351.webp",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  },
+  {
+    "page": "scenarios/s1-reconnaissance.md",
+    "image_id": "095",
+    "title": "Denied-port observations for the positive S1 run",
+    "analysis": "The firewall-derived counts preserve the denied destinations seen during this run. They support the fan-out stage from the firewall side; DMZ Suricata cannot independently record connections that pfSense dropped before delivery.",
+    "image_path": "screenshots/03-s1/A13-S1-02__denied-port-counts__095.png",
+    "run_id": "S1_BLOCK_20261118T155546Z"
+  },
+  {
+    "page": "scenarios/s1-reconnaissance.md",
+    "image_id": "100",
+    "title": "S1 incident and its linked evidence",
+    "analysis": "The saved incident links the qualifying deny sequence to subsequent permitted service activity. The evaluation records TP, with 31.146 seconds from ATTACK_START to emitted target detection. The response result must be checked separately against PF and fresh connections.",
+    "image_path": "screenshots/03-s1/A13-S1-03__saved-correlated-incident__100.png",
+    "run_id": "S1_BLOCK_20261118T155546Z"
+  },
+  {
+    "page": "scenarios/s1-reconnaissance.md",
+    "image_id": "108",
+    "title": "Window features in the missed S1 variant",
+    "analysis": "The port-diversity gate reaches four, but the deny count remains below 22. This explains the saved miss under B0. Both timing and total volume differ from the positive case, so the evidence does not isolate scanning speed as the only cause.",
+    "image_path": "screenshots/03-s1/A13-S1-05__slow-scan-window-features__108.png",
+    "run_id": "S1_E1_20261114T155210Z"
+  },
+  {
+    "page": "scenarios/s2-ssh-authentication.md",
+    "image_id": "113",
+    "title": "Default-deny control with no target authentication events",
+    "analysis": "This auxiliary policy check confirms that the denied SSH path did not reach the authentication service. It is useful firewall evidence, but it cannot be reported as a completed brute-force detector test. It is outside the selected 18-run evaluation set.",
+    "image_path": "screenshots/04-s2/A13-S2-01__default-deny-evaluation-and-no-auth__113.png",
+    "run_id": "S2_P_20261115T024014Z"
+  },
+  {
+    "page": "scenarios/s2-ssh-authentication.md",
+    "image_id": "118",
+    "title": "Selected S2 positive evaluation",
+    "analysis": "The evaluation confirms the S2 target for this recovery run. Its 146.029-second saved latency includes the manually marked phase and collection/emission timing; it is not a measured password-cracking time.",
+    "image_path": "screenshots/04-s2/A13-S2-03__failed-auth-tp-evaluation__118.png",
+    "run_id": "S2_A1_RECOVERY2_20261126T035550Z"
+  },
+  {
+    "page": "scenarios/s2-ssh-authentication.md",
+    "image_id": "134",
+    "title": "Failure count in the slow multi-user variant",
+    "analysis": "The selected slow variant stays below the failure threshold in the relevant window and is retained as FN. Counting failures across users is not a dedicated password-spraying model, and a separate multi-user TP screenshot does not replace this missed run.",
+    "image_path": "screenshots/04-s2/A13-S2-07__slow-multiuser-window-feature__134.png",
+    "run_id": "S2_E1_20261116T134904Z"
+  },
+  {
+    "page": "scenarios/s2-ssh-authentication.md",
+    "image_id": "125",
+    "title": "Selected S2_CHAIN test remains a false negative",
+    "analysis": "The saved evaluation names S2_CHAIN as the target and records no completed target incident. Authentication/impact observations alone cannot override that result. Keeping this screenshot beside the successful development evidence prevents the two runs from being merged into one account.",
+    "image_path": "screenshots/04-s2/A13-S2-05__chain-test-fn-evaluation__125.png",
+    "run_id": "S2_A2_20261115T061352Z"
+  },
+  {
+    "page": "scenarios/s2-ssh-authentication.md",
+    "image_id": "122",
+    "title": "Impact and FIM in the later development run",
+    "analysis": "The path/hash correspondence demonstrates how the intended chain can corroborate a service-side change. FIM alone does not identify the remote source or SSH account; that attribution comes from the companion authentication and impact records.",
+    "image_path": "screenshots/04-s2/A13-S2-04__chain-development-impact-and-fim__122.png",
+    "run_id": "S2_A2_20261115T091715Z"
+  },
+  {
+    "page": "scenarios/s3-object-authorization.md",
+    "image_id": "143",
+    "title": "Record state before the non-owner update",
+    "analysis": "The before-state establishes the protected record, its owner, and its existing value. Ownership is a fixed lab contract rather than a label supplied by the client generator.",
+    "image_path": "screenshots/05-s3/A13-S3-02__unauthorized-record-change-before__143.png",
+    "run_id": "S3_RESP_20261119T031224Z"
+  },
+  {
+    "page": "scenarios/s3-object-authorization.md",
+    "image_id": "144",
+    "title": "Record state after the unauthorized update",
+    "analysis": "The record keeps the same identity and owner while its value changes. Together with the authenticated non-owner and allowed application decision, this supplies the behavioral effect needed for S3. The selected evaluation is TP with 51.299 seconds of phase-to-emission latency.",
+    "image_path": "screenshots/05-s3/A13-S3-02__unauthorized-record-change-after__144.png",
+    "run_id": "S3_RESP_20261119T031224Z"
+  },
+  {
+    "page": "scenarios/s3-object-authorization.md",
+    "image_id": "152",
+    "title": "Safe-profile control evaluated against S3",
+    "analysis": "The target remains negative because the unauthorized modification did not occur. This is a control for the ownership invariant, not a claim that all requests were ordinary or that no separate web-policy signal could exist.",
+    "image_path": "screenshots/05-s3/A13-S3-04__safe-profile-tn-evaluation__152.png",
+    "run_id": "S3_N3_20261116T154449Z"
+  },
+  {
+    "page": "scenarios/s4-dns-behavior.md",
+    "image_id": "172",
+    "title": "Receiver verification for the positive S4 run",
+    "analysis": "The complete fragment sequence and checksum corroborate the synthetic behavior independently of the detector label. They establish what was sent and reconstructed; the feature and incident records separately establish detection.",
+    "image_path": "screenshots/06-s4/A13-S4-02__saved-receiver-fragments-and-checksum__172.png",
+    "run_id": "S4_A1_20261118T141249Z"
+  },
+  {
+    "page": "scenarios/s4-dns-behavior.md",
+    "image_id": "184",
+    "title": "Pre-tuning DNS gates and observed peak",
+    "analysis": "The other DNS features do not compensate for maximum label length 20 being below B0\u2019s 44. The receiver still confirms delivery, so the missing target incident is retained as a detector miss rather than dismissed as an unexecuted test.",
+    "image_path": "screenshots/06-s4/A13-S4-05__pretune-thresholds-and-peak__184.png",
+    "run_id": "S4_E1_20261119T134433Z"
+  },
+  {
+    "page": "scenarios/s4-dns-behavior.md",
+    "image_id": "192",
+    "title": "Post-tuning receiver check and target result",
+    "analysis": "The matching payload and fragment count make the before/after comparison meaningful. This is a retest of a known missed variant under a new baseline. No normal B1 retest is present in the selected set, so the evidence supports restored coverage for this case without proving unchanged false-positive behavior.",
+    "image_path": "screenshots/06-s4/A13-S4-06__posttune-receiver-and-tp-evaluation__192.png",
+    "run_id": "S4_E1_POSTTUNE_20261119T144838Z"
+  },
+  {
+    "page": "scenarios/s5-upload-and-beacon.md",
+    "image_id": "200",
+    "title": "Application audit of the inert upload fixture",
+    "analysis": "The service-side record identifies testerA, the upload request ID, HTTP 202 and the mismatched fixture fields. Windows-account attribution comes from the separate client audit, not this application record. The fixture is not stored or executed.",
+    "image_path": "screenshots/07-s5/A13-S5-03__upload-mismatch-audit-a__200.png",
+    "run_id": "S5_FINAL_TEST_20261124T150250Z"
+  },
+  {
+    "page": "scenarios/s5-upload-and-beacon.md",
+    "image_id": "203",
+    "title": "Upload-to-beacon ordering and paired timing",
+    "analysis": "The recorded sequence supports upload-before-beacon ordering on the same host. App timestamps retain finer precision than the second-resolution Nginx timestamps. The saved detailed interval CV is about 0.0338; recomputing only the integer-second access-log gaps gives about 0.1054. Both pass, but they are different time bases.",
+    "image_path": "screenshots/07-s5/A13-S5-04-S5-05__paired-requests-and-beacon-timing__203.png",
+    "run_id": "S5_FINAL_TEST_20261124T150250Z"
+  },
+  {
+    "page": "scenarios/s5-upload-and-beacon.md",
+    "image_id": "206",
+    "title": "Correlated S5 incident",
+    "analysis": "The incident joins CV_UPLOAD_MISMATCH and HTTP_BEACON with source references. The selected final test, S5_FINAL_TEST_20261124T150250Z, is TP and alert-only. Nine selected request IDs cover one upload and eight beacons, each with app and Nginx evidence; that is scoped request coverage, not a claim that every historical event was collected.",
+    "image_path": "screenshots/07-s5/A13-S5-08__correlated-s5-incident__206.png",
+    "run_id": "S5_FINAL_TEST_20261124T150250Z"
+  },
+  {
+    "page": "scenarios/s5-upload-and-beacon.md",
+    "image_id": "216",
+    "title": "Same-actor validation control",
+    "analysis": "The saved TN shows that mismatch-plus-periodicity alone does not satisfy the selected S5 contract when the second actor requirement is absent. This validation result is reported separately from the single positive test; merging them would overstate independent test coverage.",
+    "image_path": "screenshots/07-s5/A13-S5-10__same-actor-validation-tn__216.png",
+    "run_id": "S5_SAME_ACTOR_20261124T144754Z"
+  },
+  {
+    "page": "scenarios/s6-multistage-campaign.md",
+    "image_id": "229",
+    "title": "Recorded transitions for the positive S6 campaign",
+    "analysis": "The ordered transitions link reconnaissance, credential/impact evidence, and web abuse. They supply the campaign condition beyond a loose collection of alerts. The saved phase-to-emission latency is 347.792 seconds, which includes the staged campaign rather than measuring one detector function call.",
+    "image_path": "screenshots/08-s6/A13-S6-02__compact-ordered-transitions__229.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  },
+  {
+    "page": "scenarios/s6-multistage-campaign.md",
+    "image_id": "232",
+    "title": "SSH impact corroborated by DMZ FIM",
+    "analysis": "The impact path contains this run ID and shares SHA-256 038ea546ae554e6e7c5b4c4f9fba554880191a28a986a3e2972682615f2cd2ff with the FIM observation. FIM does not itself carry a remote-source attribution; the join uses the impact and authentication evidence.",
+    "image_path": "screenshots/08-s6/A13-S6-04__credential-stage-file-impact-and-fim__232.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  },
+  {
+    "page": "scenarios/s6-multistage-campaign.md",
+    "image_id": "287",
+    "title": "Negative S6 review retaining component incidents",
+    "analysis": "The view separates component detections from the campaign target. The presence of S2/S3 activity is compatible with S6 TN when the required ordered chain is incomplete; suppressing those components would hide useful observations.",
+    "image_path": "screenshots/10-kibana/A13-KIB-05__negative-component-records-final__287.png",
+    "run_id": "S6_N4_SYNCED_20261126T093425Z"
+  },
+  {
+    "page": "docs/kibana-investigation.md",
+    "image_id": "273",
+    "title": "Expanded positive campaign document in Kibana",
+    "analysis": "The expanded document allows the analyst to inspect the incident\u2019s run, target and constituent references instead of relying only on a dashboard count. Cross-check these fields against the saved run artifacts before assigning a scenario result.",
+    "image_path": "screenshots/10-kibana/A13-KIB-03__expanded-s6-incident-b__273.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  },
+  {
+    "page": "docs/kibana-investigation.md",
+    "image_id": "300",
+    "title": "Wazuh alert wrapper around the custom DNS_POLICY event",
+    "analysis": "The wrapper shows that Manager recognized the custom detector record and assigned its rule and receipt timestamp. The original A13 event ID supplies the cross-layer link; timestamps alone would be a weaker match.",
+    "image_path": "screenshots/10-kibana/A13-KIB-08__original-wazuh-alert-output__300.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  },
+  {
+    "page": "docs/kibana-investigation.md",
+    "image_id": "301",
+    "title": "Kibana lookup of the same A13 event ID",
+    "analysis": "The retained ID connects the indexed event with the emitted custom record and Wazuh alert. This comparison validates this route for this event, without implying that every raw Manager archive line was forwarded to Elasticsearch.",
+    "image_path": "screenshots/10-kibana/A13-KIB-08__matching-event-discover-query__301.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  },
+  {
+    "page": "docs/evidence-boundaries.md",
+    "image_id": "356",
+    "title": "December 3 Wazuh Manager status and Agent summary",
+    "analysis": "The two A13 Agents are Active at review time. This is useful enrollment and management-plane evidence. It does not prove the individual S1\u2013S6 experiments or continuous November connectivity.",
+    "image_path": "screenshots/13-wazuh-gui/A13-WUI-01__current-manager-status-and-agent-summary__356.webp",
+    "run_id": ""
+  },
+  {
+    "page": "docs/evidence-boundaries.md",
+    "image_id": "333",
+    "title": "Expanded Windows FIM record",
+    "analysis": "The alert and independent file-hash check support this recorded integrity change. It is standalone endpoint evidence, not a substitute for the DMZ impact/FIM path in the S6 credential stage.",
+    "image_path": "screenshots/12-optional/A13-OPT-04__windows-fim-detail-b__333.png",
+    "run_id": "SETUP"
+  },
+  {
+    "page": "docs/evidence-boundaries.md",
+    "image_id": "342",
+    "title": "Review copy preserving original identity, source and hash",
+    "analysis": "The separate review index retains the source archive path, record identity and SHA-256 3f8e528c5c72e1eb9b419d39c7e0cf1a255239d17211f6d0c8d668e87925b1ea. The read-back matched the exported source record. This makes later inspection traceable while preserving the fact that the original event was not found in the initial A13 index.",
+    "image_path": "screenshots/12-optional/A13-OPT-04__sysmon-review-source-hash-and-record-id__342.png",
+    "run_id": "SETUP"
+  },
+  {
+    "page": "docs/offline-reassembly.md",
+    "image_id": "343",
+    "title": "Generated PCAP cases and manifest",
+    "analysis": "The manifest identifies the three synthetic inputs and their hashes. Keeping the HTTP request constant controls the payload while changing its packet representation. Raw PCAP files remain outside this public package.",
+    "image_path": "screenshots/12-optional/A13-OPT-03__synthetic-pcap-generation-and-hashes__343.png",
+    "run_id": ""
+  },
+  {
+    "page": "docs/offline-reassembly.md",
+    "image_id": "345",
+    "title": "Segmented and fragmented replay results",
+    "analysis": "Both cases finish successfully and emit the same marker SID. This supports detection after reassembly for these specific inputs under the tested configuration. It does not establish resistance to all overlaps, malformed fragments, endpoint/sensor differentials, or evasions.",
+    "image_path": "screenshots/12-optional/A13-OPT-03__segmented-and-fragmented-alert-results__345.png",
+    "run_id": ""
+  },
+  {
+    "page": "evaluation/README.md",
+    "image_id": "309",
+    "title": "Selected run inventory and grouped evaluation output",
+    "analysis": "The archived selection lists the run identities used for this review. The public JSON/CSV preserve the corresponding labels and outcomes. Screenshots may also include auxiliary development runs; those images are linked in the evidence index but are not silently added to this table.",
+    "image_path": "screenshots/11-evaluation/A13-EVAL-02__selected-18-runs-and-grouped-metrics-a__309.png",
+    "run_id": ""
+  },
+  {
+    "page": "evaluation/tuning-and-misses.md",
+    "image_id": "314",
+    "title": "Frozen threshold comparison and matched payload",
+    "analysis": "The comparison isolates the recorded threshold change and verifies that the known payload was reproduced. It supports coverage of the shorter-label variant under B1. It does not supply a fresh holdout result or a normal B1 population.",
+    "image_path": "screenshots/11-evaluation/A13-EVAL-03__threshold-diff-and-identical-payload__314.png",
+    "run_id": "S4_E1_20261119T134433Z;S4_E1_POSTTUNE_20261119T144838Z"
+  },
+  {
+    "page": "evaluation/measurement-notes.md",
+    "image_id": "316",
+    "title": "Recorded S6 containment checkpoints",
+    "analysis": "The planned expiry falls just after the last table-present sample, while the first absent/recovered sample occurs later. The evidence verifies sampled states but cannot locate the exact removal instant between them. This prevents a sampling gap from being reported as a measured TTL failure.",
+    "image_path": "screenshots/11-evaluation/A13-EVAL-04__s6-detection-response-and-recovery-bounds__316.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  },
+  {
+    "page": "evaluation/measurement-notes.md",
+    "image_id": "318",
+    "title": "Scoped app/access-log pairing check for S5",
+    "analysis": "The query tests the selected request identifiers for missing or duplicate service-side observations. Its scope supports the described pairing, not the completeness of all Sysmon, Agent, or raw network events across the experiment.",
+    "image_path": "screenshots/11-evaluation/A13-EVAL-04__http-app-nginx-pair-coverage__318.png",
+    "run_id": "S5_FINAL_TEST_20261124T150250Z"
+  },
+  {
+    "page": "report.md",
+    "image_id": "203",
+    "title": "S5 request pairing and beacon timing",
+    "analysis": "The selected final test preserves one upload and eight paired beacons. The access-log calculation uses second-resolution timestamps; the incident detail uses the finer paired times. Both pass the interval gate, but their CV values are not interchangeable. This is scoped service-side coverage for the selected request IDs.",
+    "image_path": "screenshots/07-s5/A13-S5-04-S5-05__paired-requests-and-beacon-timing__203.png",
+    "run_id": "S5_FINAL_TEST_20261124T150250Z"
+  },
+  {
+    "page": "report.md",
+    "image_id": "314",
+    "title": "S4 threshold change and matched payload",
+    "analysis": "The unchanged payload checksum supports a controlled before/after comparison. The new outcome demonstrates coverage of this known variant under B1. It does not replace the B0 FN or establish performance on unseen traffic.",
+    "image_path": "screenshots/11-evaluation/A13-EVAL-03__threshold-diff-and-identical-payload__314.png",
+    "run_id": "S4_E1_20261119T134433Z;S4_E1_POSTTUNE_20261119T144838Z"
+  },
+  {
+    "page": "report.md",
+    "image_id": "316",
+    "title": "S6 detection, response and sampled recovery bounds",
+    "analysis": "The 347.792-second saved latency covers the staged campaign. The 0.735-second gap to a response record is not an enforcement benchmark. Last-present and first-absent samples leave a 112.798-second observation interval, so the record does not prove a TTL overrun.",
+    "image_path": "screenshots/11-evaluation/A13-EVAL-04__s6-detection-response-and-recovery-bounds__316.png",
+    "run_id": "S6_A1_REDO4_20261125T141419Z"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "baseline_id": "B-S4E1-CAND-20261119T141025Z",
+  "thresholds": {
+    "distinct_ports": 4,
+    "deny_count": 22,
+    "ssh_fail_count": 5,
+    "dns_count": 52,
+    "dns_max_label": 20,
+    "dns_mean_entropy": 3.5299977471350976,
+    "dns_unique_ratio": 0.8,
+    "beacon_min_requests": 8,
+    "beacon_cv": 0.25,
+    "beacon_size_cv": 0.15,
+    "uri_rarity": 0.01
+  },
+  "uri_counts": {
+    "/": 34,
+    "/health": 75,
+    "/api/records/1": 34
+  },
+  "campaign_seconds": 600,
+  "frozen": true,
+  "window_seconds": 60,
+  "provenance": "Field-selected export of the baseline saved in a run; historical ID preserved."
+}

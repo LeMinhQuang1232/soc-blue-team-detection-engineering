@@ -23,3 +23,7 @@ This folder contains projects related to SIEM deployment, log onboarding, alert 
 2. Build detections.
 3. Validate alerts.
 4. Investigate incidents.
+
+## Related Integrated Project
+
+[A13 — Integrated Intrusion Detection, Correlation and Automated Response](../06-integrated-idps/a13-idps-lab/) extends the portfolio’s SIEM collection and detection engineering in a separate four-VM Wazuh + ELK lab. Its architecture, versions, run IDs and evidence belong to Project 8; the earlier project results remain separate.

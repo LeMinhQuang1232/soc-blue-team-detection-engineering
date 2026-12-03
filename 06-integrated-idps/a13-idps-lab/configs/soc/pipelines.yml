@@ -1,0 +1,8 @@
+- pipeline.id: a13
+  path.config: "/etc/logstash/conf.d/a13.conf"
+  pipeline.workers: 1
+  pipeline.batch.size: 50
+- pipeline.id: a13_scenario
+  path.config: "/etc/logstash/a13-scenario.conf"
+  pipeline.workers: 1
+  pipeline.batch.size: 50

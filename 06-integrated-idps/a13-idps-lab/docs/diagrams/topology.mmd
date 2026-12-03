@@ -1,0 +1,12 @@
+flowchart TB
+    HOST["Administration host: 192.168.30.20"]
+    subgraph LAB["Four-VM A13 lab"]
+        PF["VM1: pfSense gateway and enforcement"]
+        WIN["VM2: Windows endpoint 192.168.10.10"]
+        DMZ["VM3: Ubuntu DMZ 192.168.20.10"]
+        SOC["VM4: Ubuntu SOC 192.168.30.10"]
+        WIN <-->|"USER gateway 192.168.10.1"| PF
+        DMZ <-->|"DMZ gateway 192.168.20.1"| PF
+        SOC <-->|"SOC gateway 192.168.30.1"| PF
+    end
+    HOST <-->|"SOC Host-Only network; SSH administration"| SOC

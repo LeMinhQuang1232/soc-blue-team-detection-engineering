@@ -12,7 +12,9 @@ The portfolio is organized by **security function**, while each project remains 
 
 > **Lab scope:** All adversary-emulation and incident-validation activity was authorized, isolated and non-destructive inside owned virtual machines. Suricata is deployed as an IDS rather than an inline IPS.
 
-## Lab Architecture
+## Lab Architecture — Projects 1–7
+
+The diagram below describes the original SOC portfolio stack. [Project 8: A13](06-integrated-idps/a13-idps-lab/) has a separate four-VM Wazuh + ELK architecture, with DMZ execution and SOC analysis on different hosts.
 
 ```mermaid
 flowchart LR
@@ -92,6 +94,7 @@ flowchart LR
 | Network Threat Hunting | PCAP, Wireshark, Zeek, Suricata, Python scoring and Wazuh correlation | [README](03-network-security/network-threat-hunting-lab/README.md) · [Report](03-network-security/network-threat-hunting-lab/report.md) | [Evidence](03-network-security/network-threat-hunting-lab/screenshots/evidence-index.md) |
 | **Safe Adversary Emulation** | Safe ATT&CK-aligned tests, cross-layer telemetry validation, cleanup and capability analysis | [README](04-adversary-emulation/safe-adversary-emulation-lab/README.md) · [Report](04-adversary-emulation/safe-adversary-emulation-lab/report.md) | [Evidence](04-adversary-emulation/safe-adversary-emulation-lab/screenshots/evidence-index.md) |
 | **SOC Detection Validation and Incident Response** | Integrated incident execution, cross-layer triage, containment, recovery, gap analysis, tuning and retest | [README](05-incident-response/soc-detection-validation-and-incident-response/README.md) · [Report](05-incident-response/soc-detection-validation-and-incident-response/report.md) | [Evidence](05-incident-response/soc-detection-validation-and-incident-response/screenshots/evidence-index.md) |
+| **A13 Integrated IDPS** | Four-VM Wazuh + ELK, three detection approaches, S1–S6 correlation, bounded pfSense response and grouped evaluation | [README](06-integrated-idps/a13-idps-lab/README.md) · [Report](06-integrated-idps/a13-idps-lab/report.md) | [Evidence](06-integrated-idps/a13-idps-lab/screenshots/evidence-index.md) |
 
 ## Key Outcomes
 
@@ -121,8 +124,10 @@ soc-blue-team-detection-engineering/
 │   └── network-threat-hunting-lab/
 ├── 04-adversary-emulation/
 │   └── safe-adversary-emulation-lab/
-└── 05-incident-response/
-    └── soc-detection-validation-and-incident-response/
+├── 05-incident-response/
+│   └── soc-detection-validation-and-incident-response/
+└── 06-integrated-idps/
+    └── a13-idps-lab/
 ```
 
 ## Skills Demonstrated
@@ -176,9 +181,17 @@ This phase uses controlled tests for **PowerShell, discovery, authentication fai
 
 ## Project 7 — SOC Detection Validation and Incident Response
 
-The final phase reuses the SOC stack in an integrated incident covering **authentication failures, encoded PowerShell, discovery, network probing, HTTP transfer, a SQLi-like URI**, followed by investigation, containment, recovery, tuning, and retest.
+This incident-response phase reuses the SOC stack in an integrated incident covering **authentication failures, encoded PowerShell, discovery, network probing, HTTP transfer, a SQLi-like URI**, followed by investigation, containment, recovery, tuning, and retest.
 
 **Project links:** [README](05-incident-response/soc-detection-validation-and-incident-response/) · [Report](05-incident-response/soc-detection-validation-and-incident-response/report.md) · [Incident report](05-incident-response/soc-detection-validation-and-incident-response/incident-report.md) · [Timeline](05-incident-response/soc-detection-validation-and-incident-response/attack-timeline.md) · [Detection coverage](05-incident-response/soc-detection-validation-and-incident-response/detection-coverage.md)
+
+## Project 8 — A13 Integrated IDPS
+
+A13 is a separate UIT coursework project built around **Wazuh Manager, ELK, a Python runner, and pfSense**. It separates the Windows endpoint, DMZ services, SOC analysis, and firewall into four VMs. S1–S6 cover reconnaissance, SSH authentication, object-level authorization abuse, synthetic DNS behavior, a safe upload-to-beacon sequence, and a multistage campaign.
+
+The project preserves 18 selected run outcomes by focus, purpose and baseline, including missed detections and the S4 threshold retest. Historical Kibana evidence, current Wazuh Agent status, later archive imports and offline replay checks are distinguished explicitly.
+
+**Project links:** [README](06-integrated-idps/a13-idps-lab/) · [Architecture](06-integrated-idps/a13-idps-lab/docs/architecture.md) · [Report](06-integrated-idps/a13-idps-lab/report.md) · [Scenarios](06-integrated-idps/a13-idps-lab/scenarios/README.md) · [Evaluation](06-integrated-idps/a13-idps-lab/evaluation/README.md) · [Evidence](06-integrated-idps/a13-idps-lab/screenshots/evidence-index.md)
 
 ## Integrated Lab Narrative
 

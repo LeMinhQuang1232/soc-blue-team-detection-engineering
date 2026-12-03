@@ -1,0 +1,19 @@
+# Local evidence and credentials are kept outside the public project.
+__pycache__/
+*.pyc
+.venv/
+supporting-private/
+private/
+*.tgz
+*.tar.gz
+*.pcap
+*.pcapng
+*.key
+*.pem
+*.p12
+*.pfx
+*.htpasswd
+.env
+.env.*
+config.xml
+A13-Local-Secrets.ps1

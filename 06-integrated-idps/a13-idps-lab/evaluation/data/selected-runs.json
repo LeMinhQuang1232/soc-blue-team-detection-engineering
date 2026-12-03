@@ -1,0 +1,563 @@
+[
+  {
+    "run_id": "S1_BLOCK_20261118T155546Z",
+    "scenario_id": "S1",
+    "focus": "S1",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": true,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-18T15:55:46.475254+00:00",
+    "end_utc": "2026-11-18T16:00:33.025339+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-18T15:56:56.554264+00:00"
+    },
+    "cell": "TP",
+    "detected": true,
+    "telemetry_error": false,
+    "detection_latency_s": 31.146297931671143,
+    "incident_targets": [
+      "S1"
+    ],
+    "source_artifact_sha256": {
+      "run.json": "b5d0b6180d252394c54b364178bef661b04213dae9ec6a79802bc72d7aa94d1d",
+      "ground_truth.json": "91afece0df3ec5c8918a9830c2cbef1b283315ce17364630323156a4ab138fda",
+      "analysis.json": "9b1e67d8f4decd25d934c42c0e8e724a356fd5a20dd62701b830cffbf16ff9a5",
+      "evaluation.json": "26d22c77e3febb83eae058564d6759acbaa16e37e659e3697cdc718250209edd",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S1_E1_20261114T155210Z",
+    "scenario_id": "S1",
+    "focus": "S1",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-14T15:52:10.557532+00:00",
+    "end_utc": "2026-11-14T15:56:42.165859+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-14T15:54:04.618702+00:00"
+    },
+    "cell": "FN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [],
+    "source_artifact_sha256": {
+      "run.json": "46bf830903fdcc2b47e07da2788eaf0af958539509c2809c95b295b67c6d84ed",
+      "ground_truth.json": "cb4aab6e2132cf637a377631fb6c2eccce720435225cd10b6c6069b3376fe301",
+      "analysis.json": "075f7065dea4cc3fc617eb0ab91ed66790d6e0c13ad6a7cd17ff3d98fa70b1fe",
+      "evaluation.json": "a36f8d9b95e916ebcf1c12c71039d954b078da530fb8274c19a2dcc891eb6ada",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S1_N2_FINAL4_20261126T032520Z",
+    "scenario_id": "S1",
+    "focus": "S1",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "normal",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-26T03:25:20.443619+00:00",
+    "end_utc": "2026-11-26T03:27:03.122875+00:00",
+    "phase_start": {},
+    "cell": "TN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [],
+    "source_artifact_sha256": {
+      "run.json": "84d9fc6d04cf812fd812b4d75c7f317c937dffc69fda465a84a89d8c7c55197b",
+      "ground_truth.json": "325971000a82b63dd4aeedc384486827596be795572b29798a1664bd4ebf2f8d",
+      "analysis.json": "9d4f2dd1a60e5222a8587e8268aa0c0eccf8f9a6d5f720e286db0f0d4bac74a9",
+      "evaluation.json": "ae60dfd664aba78dad200c22417a04852dc27951c41441f5bbc15f3913feb1ab",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S2_A1_RECOVERY2_20261126T035550Z",
+    "scenario_id": "S2",
+    "focus": "S2",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "OBSERVE_SSH",
+    "allow_response": true,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-26T03:55:50.256163+00:00",
+    "end_utc": "2026-11-26T04:15:08.229199+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-26T03:59:57.710912+00:00"
+    },
+    "cell": "TP",
+    "detected": true,
+    "telemetry_error": false,
+    "detection_latency_s": 146.02934908866882,
+    "incident_targets": [
+      "S2"
+    ],
+    "source_artifact_sha256": {
+      "run.json": "e1d9970b0dc7f29140f0eee32ba4b8e1fc75d8be8003f2bf476df3e18490e534",
+      "ground_truth.json": "dadf631ebf233aa3de5b81f3818027dce2cf5a5add1ce82c2e597e2d4b22f101",
+      "analysis.json": "ff7cb4798163ef38ca8a2b4f40ec184e896cae5d5c287dc900a71fcbc3b963b2",
+      "evaluation.json": "ae74098163b9c3660486911d6b85787d66147f163f761de2ededbdb9b0579533",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S2_A2_20261115T061352Z",
+    "scenario_id": "S2",
+    "focus": "S2_CHAIN",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "OBSERVE_SSH",
+    "allow_response": true,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-15T06:18:11.891193+00:00",
+    "end_utc": "2026-11-15T06:28:35.961789+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-15T06:18:30.910847+00:00"
+    },
+    "cell": "FN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [
+      "S2"
+    ],
+    "source_artifact_sha256": {
+      "run.json": "d860b7de4d54e761972eb65b7fb66266a8379147e3f4f1e8bb1546e824dc49ff",
+      "ground_truth.json": "a6763e55cd512906c269d0645c8f4460f3b7ad898f29bd22d5e91e163b4ab401",
+      "analysis.json": "af626224bf955d69745938b358bb6edc1f8860d368d7a8d84b775e9f594a96cd",
+      "evaluation.json": "91f793a0021e57c8386354f01b345227306a48291cca07a58937652505fc0207",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S2_E1_20261116T134904Z",
+    "scenario_id": "S2",
+    "focus": "S2",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "OBSERVE_SSH",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-16T14:02:32.122786+00:00",
+    "end_utc": "2026-11-16T14:06:26.033031+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-16T14:02:57.202244+00:00"
+    },
+    "cell": "FN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [],
+    "source_artifact_sha256": {
+      "run.json": "62b128c3090f3a49f55c0e6c5d76383b74e1739d51341d66a433d31239e2043d",
+      "ground_truth.json": "0c6ae39e43e53410f7b6b47a81607d6e2218defda8878d2279dcb33a44f1da01",
+      "analysis.json": "c0143187fb78568e35841b2f3fbf2810ba1ee782bff8a0b3d4db08f4cefde84e",
+      "evaluation.json": "951e7502e3fff0298c3a5ab1e997159d800e5774da172ca3c5eaad62db23b2e4",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S2_N_20261115T032104Z",
+    "scenario_id": "S2",
+    "focus": "S2",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "OBSERVE_SSH",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "normal",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-15T03:21:05.070604+00:00",
+    "end_utc": "2026-11-15T03:25:55.286020+00:00",
+    "phase_start": {
+      "NORMAL_START": "2026-11-15T03:23:10.143568+00:00"
+    },
+    "cell": "TN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [],
+    "source_artifact_sha256": {
+      "run.json": "36ecbdbd6646d93cffaa62881d1247825baf8999267a2ca81b4816e13f5e969b",
+      "ground_truth.json": "6fac321fd268532b76acc68f8a1bac7aa5a4679cb9c1563d2ab3908044183296",
+      "analysis.json": "dbe9dc88108ec754eb2f9a9917ee00a03a2c8bc49353fd4c8a0e30106e20cb89",
+      "evaluation.json": "816edd373a5226c2a028db4f9970abbc7f439f2cef8d2ea3fe04eb0b66a1b29c",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S3_N3_20261116T154449Z",
+    "scenario_id": "S3",
+    "focus": "S3",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "normal",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-16T15:49:16.825034+00:00",
+    "end_utc": "2026-11-16T15:50:22.927671+00:00",
+    "phase_start": {
+      "NORMAL_START": "2026-11-16T15:49:35.025026+00:00"
+    },
+    "cell": "TN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [],
+    "source_artifact_sha256": {
+      "run.json": "8ac826d697d620c98bc61c145c8e2ef90e41129662d453b9679c9ac706f123fb",
+      "ground_truth.json": "cfde1b9b5d58aebf915b52035c5f1474e50c5cda5972ad20353d9dfa52345367",
+      "analysis.json": "3d4b33edbbfecf7e1a38bc68c19fd5b7bbde8d28b201a0b354aa02af08b51714",
+      "evaluation.json": "eb43f8672aca067a497b3a9352acd046983f1c2508583db298e4e42e92a08e73",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S3_RESP_20261119T031224Z",
+    "scenario_id": "S3",
+    "focus": "S3",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": true,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-19T03:12:24.532666+00:00",
+    "end_utc": "2026-11-19T03:20:44.604522+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-19T03:15:01.382915+00:00"
+    },
+    "cell": "TP",
+    "detected": true,
+    "telemetry_error": false,
+    "detection_latency_s": 51.29905390739441,
+    "incident_targets": [
+      "S3"
+    ],
+    "source_artifact_sha256": {
+      "run.json": "d8879eeb2c3db669c205765ec7e9366aeeafa8e5f4fda1ad92f7d063e9cb6db9",
+      "ground_truth.json": "febeb35abd47e8fbd7cedd7214364a3e80c8d1b0704840dd3ca5de677a0bdcc2",
+      "analysis.json": "a69bf2ce86cbe68b30a668a924134eeabe9ef25d9e544cfc55e6355de68aae90",
+      "evaluation.json": "f64e25c9ee275e70bbac868341525032b527e210ee6bb8a6f5d2533790b4f98d",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S4_A1_20261118T141249Z",
+    "scenario_id": "S4",
+    "focus": "S4",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-18T14:12:49.747762+00:00",
+    "end_utc": "2026-11-18T14:15:25.600505+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-18T14:13:13.339004+00:00"
+    },
+    "cell": "TP",
+    "detected": true,
+    "telemetry_error": false,
+    "detection_latency_s": 100.27497696876526,
+    "incident_targets": [
+      "S4"
+    ],
+    "source_artifact_sha256": {
+      "run.json": "b10aa1c00bdd2dfb263ddabbb36892d184cb86d5cc8e039187888536331cf1bd",
+      "ground_truth.json": "29852184c785375712a09d7e8de391248c84f9005ecf0f632854742c76fb1710",
+      "analysis.json": "f47767b28579d4867e72e8ea3264fac1abdc330c21ec097276e0910db8dbf0d8",
+      "evaluation.json": "8d0caf0cc41298775ae9ebd57b55d29fce4d0e37de047afe8dc01e831a9c0a70",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S4_E1_20261119T134433Z",
+    "scenario_id": "S4",
+    "focus": "S4",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-19T13:44:33.792949+00:00",
+    "end_utc": "2026-11-19T13:49:08.332280+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-19T13:45:37.829526+00:00"
+    },
+    "cell": "FN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [],
+    "source_artifact_sha256": {
+      "run.json": "6a2b6871e10d6a68983729a193eaec95850d29c0688992db9e81567003d9ba57",
+      "ground_truth.json": "5159e2b64bc31ff576da9cae03e5905c3567ada388a5b043c3ffe06b6e744321",
+      "analysis.json": "e72411c299005741c1f99d16558c4714485d0793c2c37c3ed4439345c12af03a",
+      "evaluation.json": "1dd97ac65f69c062e914298cc06934636a624147d2826f22f5d2e13f159ae70d",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S4_E1_POSTTUNE_20261119T144838Z",
+    "scenario_id": "S4",
+    "focus": "S4",
+    "purpose": "test",
+    "baseline_id": "B-S4E1-CAND-20261119T141025Z",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-19T14:48:38.271098+00:00",
+    "end_utc": "2026-11-19T14:54:24.571505+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-19T14:50:13.847407+00:00"
+    },
+    "cell": "TP",
+    "detected": true,
+    "telemetry_error": false,
+    "detection_latency_s": 79.45285391807556,
+    "incident_targets": [
+      "S4"
+    ],
+    "source_artifact_sha256": {
+      "run.json": "b3c8d426c058f18cc758d5dfc693493e346e6d4e10f2f10de58d925b02ffbda2",
+      "ground_truth.json": "bb6e6466585c99f5140573769d6c77fbf693ef04b6655d732f50467094aa4b80",
+      "analysis.json": "be6fa31400dee14170836fb0219309f6a6b5fedd8287ac85ac4108c84f354728",
+      "evaluation.json": "5570858d4a975dd2ad8f313767c47940b607a25a17eb40f5f1c18a70624ee190",
+      "baseline.json": "229618c535e697f8fbaa38bad507c440fd378e6b166166b430d609bdd0e807cf"
+    }
+  },
+  {
+    "run_id": "S4_N_20261118T135743Z",
+    "scenario_id": "S4",
+    "focus": "S4",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "normal",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-18T13:57:44.117203+00:00",
+    "end_utc": "2026-11-18T14:08:31.048092+00:00",
+    "phase_start": {},
+    "cell": "TN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [],
+    "source_artifact_sha256": {
+      "run.json": "e88b972d6ee02a6736360b4374e019e88a848b0411d31abf0a9928e41275f6f8",
+      "ground_truth.json": "bc0da2722aca0ff8d6c71c9e622257304b32119bdcc6d0c7d1e9761dc973bab3",
+      "analysis.json": "102914fd70d818d04a5dbcaa006bfca9b81823e6a3058467c4bd75936f093d39",
+      "evaluation.json": "fdebfe8c92cbbe37d2b6d09db364c3c5416ae746be3a4921cc48a126010f41b5",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S5_CV_2USER_N2R_20261124T135051Z",
+    "scenario_id": "S5",
+    "focus": "S5",
+    "purpose": "validation",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "normal",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-24T13:50:51.406007+00:00",
+    "end_utc": "2026-11-24T13:55:41.621574+00:00",
+    "phase_start": {},
+    "cell": "TN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [],
+    "source_artifact_sha256": {
+      "run.json": "c700a3f650c1e686da0e8fe7c2614372f13528851c817505205ab78da1c69d36",
+      "ground_truth.json": "ce1134da219a4900652b934135bff68ec8cf5c8b280d675b02a4b26a9502e4e9",
+      "analysis.json": "c0d6cca6757d4a13a9a1cb2602d3719a7ea673e5dadead4476976a672b43946b",
+      "evaluation.json": "0991d105444d5e89d5ca23f3007fa3ca1531ace8aed4acad228d8f95a56b927c",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S5_FINAL_TEST_20261124T150250Z",
+    "scenario_id": "S5",
+    "focus": "S5",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-24T15:02:50.907176+00:00",
+    "end_utc": "2026-11-24T15:05:53.450813+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-24T15:04:37.702978+00:00"
+    },
+    "cell": "TP",
+    "detected": true,
+    "telemetry_error": false,
+    "detection_latency_s": 40.85860300064087,
+    "incident_targets": [
+      "S5"
+    ],
+    "source_artifact_sha256": {
+      "run.json": "dcb80e13c928492e87affb4bb955115025ff53725b3423deb1f9067ed184a01d",
+      "ground_truth.json": "f770b1d0765d145d4949ddb958aa6f4c9add0b05b00cff36cddad67dbb485181",
+      "analysis.json": "1dbc7a8d37f66a0917b42745d717d55ad4b4346c6bcab39749db190424c267a2",
+      "evaluation.json": "09899824effa183641392e0483cda00a8ad555aa138209b9e47e90b7190721e6",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S5_SAME_ACTOR_20261124T144754Z",
+    "scenario_id": "S5",
+    "focus": "S5",
+    "purpose": "validation",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "DEFAULT",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "normal",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-24T14:47:54.295383+00:00",
+    "end_utc": "2026-11-24T14:49:38.546063+00:00",
+    "phase_start": {},
+    "cell": "TN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [],
+    "source_artifact_sha256": {
+      "run.json": "086b0b7e646b7f072e51a5693e9b63b3bea9c7dc67f0cbb375978c963c993979",
+      "ground_truth.json": "64dd290bfd07c86255d27cc03bd8aabfefad4d530bc993bbfa21dc069ff6f903",
+      "analysis.json": "5d520b42648c854f674b9fce53c14b3054336fa4480e14a58748444039cd1212",
+      "evaluation.json": "952544c87331e631fd4a5afbb05e7593fc58c91c038a3586ec78247f43e0ab10",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S6_A1_REDO4_20261125T141419Z",
+    "scenario_id": "S6",
+    "focus": "S6",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "CHAIN_OBSERVE",
+    "allow_response": true,
+    "ttl_seconds": 120,
+    "planned_label": "attack",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-25T14:14:19.537059+00:00",
+    "end_utc": "2026-11-25T14:30:39.570075+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-25T14:20:48.476944+00:00",
+      "RECON": "2026-11-25T14:20:48.620707+00:00",
+      "CREDENTIAL_ACCESS": "2026-11-25T14:22:02.278884+00:00",
+      "WEB_ABUSE": "2026-11-25T14:26:26.404928+00:00"
+    },
+    "cell": "TP",
+    "detected": true,
+    "telemetry_error": false,
+    "detection_latency_s": 347.79220700263977,
+    "incident_targets": [
+      "S1",
+      "S2",
+      "S2_CHAIN",
+      "S3",
+      "S6"
+    ],
+    "source_artifact_sha256": {
+      "run.json": "7d57287c160d97dcf8a41c1e0900e4dae0cbd71ac1dce97cdfc1107119e4b556",
+      "ground_truth.json": "17f5d41225cb7ae046e06c40d519d68e4eeffb21ecdf2f0c40efb734e7d71146",
+      "analysis.json": "be61a46b12bc0e5360e5c16238c6ca2097900091c82360900a60d651fd16c4ac",
+      "evaluation.json": "09f02607a762d6cde3802d1d531342a0f5eef3ce512b3b97ad6472411173e69c",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  },
+  {
+    "run_id": "S6_N4_SYNCED_20261126T093425Z",
+    "scenario_id": "S6",
+    "focus": "S6",
+    "purpose": "test",
+    "baseline_id": "B-e023699cb9732ae9",
+    "detector_version": "a13-scenarios-1.0",
+    "policy_profile": "CHAIN_OBSERVE",
+    "allow_response": false,
+    "ttl_seconds": 120,
+    "planned_label": "normal",
+    "behavior_confirmed": true,
+    "start_utc": "2026-11-26T09:34:26.259202+00:00",
+    "end_utc": "2026-11-26T09:43:45.996146+00:00",
+    "phase_start": {
+      "ATTACK_START": "2026-11-26T09:40:15.173178+00:00",
+      "RECON": "2026-11-26T09:40:15.484220+00:00",
+      "CREDENTIAL_ACCESS": "2026-11-26T09:40:49.111859+00:00",
+      "WEB_ABUSE": "2026-11-26T09:43:01.194325+00:00"
+    },
+    "cell": "TN",
+    "detected": false,
+    "telemetry_error": false,
+    "detection_latency_s": null,
+    "incident_targets": [
+      "S2",
+      "S3"
+    ],
+    "source_artifact_sha256": {
+      "run.json": "370cc8d837a67969ed78aa3ee684f7ab44be9525ef96fee38767b6a99dbc52d0",
+      "ground_truth.json": "f4eb69fe024df870d2d8fd89eaa9f04b9808c669a43a18248abba2678f5069ea",
+      "analysis.json": "223b5b80275584f476fe76fac7e216b898b19ae88456309ef6f20b155f74e8e8",
+      "evaluation.json": "aca13754635165c92c198c27026ba4cefbfb26af5a7a63c95c36300e003ac075",
+      "baseline.json": "907be1c042ffe0648e68858e1c6a282c6dd67e304db5cab22c6838e64cb03d2b"
+    }
+  }
+]

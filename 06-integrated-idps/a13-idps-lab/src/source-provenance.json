@@ -1,0 +1,128 @@
+[
+  {
+    "path": "src/runner/a13_run.py",
+    "origin": "SOC backup source snapshot",
+    "source_sha256": "bf58c5ae4f691f29c5ac2a5fdc919c9ab8c25cb2849e299794b6af459dcaa191",
+    "published_sha256": "bf58c5ae4f691f29c5ac2a5fdc919c9ab8c25cb2849e299794b6af459dcaa191",
+    "notes": "Byte-identical source export; historical per-run code identity is not implied by the version string."
+  },
+  {
+    "path": "src/runner/test_runner.py",
+    "origin": "SOC backup source snapshot",
+    "source_sha256": "04cf5184e1f027ac8f9f4bf064d852e70ad9a5f394e38a6fbf680c6d59c93f07",
+    "published_sha256": "04cf5184e1f027ac8f9f4bf064d852e70ad9a5f394e38a6fbf680c6d59c93f07",
+    "notes": "Byte-identical source export; historical per-run code identity is not implied by the version string."
+  },
+  {
+    "path": "src/dmz/web_lab.py",
+    "origin": "Scenario guide section 15.1 plus section 10 request-ID patch",
+    "source_sha256": "86ef5f48ddd06469501c006940eda61654ec3c3df4a8644d6ee1315e6ad73e7d",
+    "published_sha256": "dbed09914e377f02c00c8aba16c74e2143ec7326621a971f38e564a9f7aeb6c9",
+    "notes": "Guide-derived reference, not a recovered DMZ source snapshot."
+  },
+  {
+    "path": "src/dmz/ssh_change.py",
+    "origin": "Scenario guide section 15.2",
+    "source_sha256": "b0a67cb5d611d1997ebcc318b5d4a2a0712c07177d4517d8cb9576ad570d30cf",
+    "published_sha256": "b0a67cb5d611d1997ebcc318b5d4a2a0712c07177d4517d8cb9576ad570d30cf",
+    "notes": "Guide-derived reference."
+  },
+  {
+    "path": "src/pfsense/a13-pf.sh",
+    "origin": "Setup guide section 13.2",
+    "source_sha256": "83308d35e4ba4495c219af976bdb101a84e50ce674af0606ac1dc37bd8120035",
+    "published_sha256": "83308d35e4ba4495c219af976bdb101a84e50ce674af0606ac1dc37bd8120035",
+    "notes": "Guide helper permits USER addresses .2-.254; the runner restricts commands further to .10.10. This is not an exported pfSense config.xml."
+  },
+  {
+    "path": "configs/soc/20-a13-pfsense.conf",
+    "origin": "Setup guide configuration example",
+    "source_sha256": "38b191591e83d227d3b1957ab0fa90df1007c91b6cbde000162387880feaee48",
+    "published_sha256": "38b191591e83d227d3b1957ab0fa90df1007c91b6cbde000162387880feaee48",
+    "notes": "Review local interfaces and installed versions before merging."
+  },
+  {
+    "path": "configs/soc/a13_setup_rules.xml",
+    "origin": "Setup guide configuration example",
+    "source_sha256": "808f1da666b72983e1742799acdb71f5b34b3137207f01aa15d5b44574c75005",
+    "published_sha256": "808f1da666b72983e1742799acdb71f5b34b3137207f01aa15d5b44574c75005",
+    "notes": "Review local interfaces and installed versions before merging."
+  },
+  {
+    "path": "configs/soc/elasticsearch.yml",
+    "origin": "Setup guide configuration example",
+    "source_sha256": "a223e00bc37610094209b231bc3c379806022a933a6723dc6a249eb493983fe1",
+    "published_sha256": "a223e00bc37610094209b231bc3c379806022a933a6723dc6a249eb493983fe1",
+    "notes": "Review local interfaces and installed versions before merging."
+  },
+  {
+    "path": "configs/soc/a13.conf",
+    "origin": "Setup guide configuration example",
+    "source_sha256": "533835356a630bfab954da11096f5b5870ebbb10060aeed7ca129ed5a56de3d5",
+    "published_sha256": "533835356a630bfab954da11096f5b5870ebbb10060aeed7ca129ed5a56de3d5",
+    "notes": "Review local interfaces and installed versions before merging."
+  },
+  {
+    "path": "configs/soc/kibana.yml",
+    "origin": "Setup guide configuration example",
+    "source_sha256": "88529d279f71f322665debe616ec16c2393be7d7dbbaab5c7b2684263f3c9b1e",
+    "published_sha256": "88529d279f71f322665debe616ec16c2393be7d7dbbaab5c7b2684263f3c9b1e",
+    "notes": "Review local interfaces and installed versions before merging."
+  },
+  {
+    "path": "configs/dmz/a13-web.service",
+    "origin": "Setup guide configuration example",
+    "source_sha256": "8ea3a5014eb3fe6ab3760272e7ef8741ff9110c5f6e52424ed09b0d1633f92fa",
+    "published_sha256": "8ea3a5014eb3fe6ab3760272e7ef8741ff9110c5f6e52424ed09b0d1633f92fa",
+    "notes": "Review local interfaces and installed versions before merging."
+  },
+  {
+    "path": "configs/dmz/dnsmasq-a13.conf",
+    "origin": "Setup guide configuration example",
+    "source_sha256": "4a40890b19d903ea4eb43bf9a333465c3a1b4bed8a64625ebaac228669880d82",
+    "published_sha256": "4a40890b19d903ea4eb43bf9a333465c3a1b4bed8a64625ebaac228669880d82",
+    "notes": "Review local interfaces and installed versions before merging."
+  },
+  {
+    "path": "configs/dmz/a13.rules",
+    "origin": "Setup guide configuration example",
+    "source_sha256": "e474af2188ad348f2c11c21de92ef1ccebee42f28440ae6cd99bc30d2d082cb7",
+    "published_sha256": "e474af2188ad348f2c11c21de92ef1ccebee42f28440ae6cd99bc30d2d082cb7",
+    "notes": "Review local interfaces and installed versions before merging."
+  },
+  {
+    "path": "configs/dmz/a13-dmz.logrotate",
+    "origin": "Setup guide configuration example",
+    "source_sha256": "1a2f9791db8b7fa2e549ea8414423e1109cb239739322e1730b90207b6ba4d1a",
+    "published_sha256": "1a2f9791db8b7fa2e549ea8414423e1109cb239739322e1730b90207b6ba4d1a",
+    "notes": "Review local interfaces and installed versions before merging."
+  },
+  {
+    "path": "configs/soc/a13-scenario.conf",
+    "origin": "Scenario guide configuration example",
+    "source_sha256": "c823d074b3c16ae8ea7c890e3a665bc145b2e60a2daede4efea13ea0323b8a4e",
+    "published_sha256": "c823d074b3c16ae8ea7c890e3a665bc145b2e60a2daede4efea13ea0323b8a4e",
+    "notes": ""
+  },
+  {
+    "path": "configs/soc/pipelines.yml",
+    "origin": "Scenario guide configuration example",
+    "source_sha256": "42aa2f24553ca8cfa2f62a4c7cbfefad45c156197fed5f62682e6190c8e82a93",
+    "published_sha256": "42aa2f24553ca8cfa2f62a4c7cbfefad45c156197fed5f62682e6190c8e82a93",
+    "notes": ""
+  },
+  {
+    "path": "configs/soc/a13_scenario_ssh.xml",
+    "origin": "Scenario guide configuration example",
+    "source_sha256": "b181f61329d57c826b2ea82d71e113ebe48ae605bba63be950c5801980363eca",
+    "published_sha256": "b181f61329d57c826b2ea82d71e113ebe48ae605bba63be950c5801980363eca",
+    "notes": ""
+  },
+  {
+    "path": "src/windows/A13-Client.ps1",
+    "origin": "Scenario guide sections 15.4 and 10.0.3",
+    "source_sha256": "51cab18f9d7ad796573a4971641f08b54ddcf4231dce1448b6831b242193dcdb",
+    "published_sha256": "66c77d7eb9a4cc8a2919a5ce6dc3e21e79d61ee91925d79cfa60cde082f76a03",
+    "notes": "Guide-derived reference. Added request IDs/actors/Windows identity and interactive credential cache; removed the embedded lab password. Not claimed as a byte-identical Windows export."
+  }
+]

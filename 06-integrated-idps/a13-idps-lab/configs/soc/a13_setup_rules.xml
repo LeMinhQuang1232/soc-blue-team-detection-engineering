@@ -1,0 +1,22 @@
+<group name="a13,">
+  <rule id="110100" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="a13_kind">^setup_check$</field>
+    <description>A13 infrastructure check</description>
+  </rule>
+  <rule id="110101" level="5">
+    <decoded_as>json</decoded_as>
+    <field name="a13_kind">^detection$</field>
+    <description>A13 custom detector observation</description>
+  </rule>
+  <rule id="110102" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="a13_kind">^incident$</field>
+    <description>A13 correlated incident observation</description>
+  </rule>
+  <rule id="110103" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="a13_kind">^response$</field>
+    <description>A13 response audit</description>
+  </rule>
+</group>
