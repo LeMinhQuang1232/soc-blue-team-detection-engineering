@@ -6,10 +6,10 @@ The recorded timing values describe different stages of an experiment so each me
 
 | Measurement | Recorded example | Interpretation and limit |
 |---|---|---|
-| Phase start → target emission | S6: 347.792 s; S5: 40.859 s | Includes manually staged actions, polling and prerequisites so it does not measure function execution time |
+| Phase start → target emission | S6: 347.792 s, S5: 40.859 s | Includes manually staged actions, polling and prerequisites so it does not measure function execution time |
 | Source upload → last application beacon | S5: 34.396 s | Describes the span of source behavior rather than the latency saved by the evaluator |
 | Detection emission → response record | S6: 0.735 s | Measures the gap between 2 records rather than verified firewall-enforcement latency |
-| Indexed delay field | S6 review set: p50 833.24 ms; p95 1,680.43 ms | Combines different event-time bases and therefore does not represent a universal end-to-end delay |
+| Indexed delay field | S6 review set: p50 833.24 ms, p95 1,680.43 ms | Combines different event-time bases and therefore does not represent a universal end-to-end delay |
 | Last table-present sample → first table-absent checkpoint | S6: 112.798 s | Defines the observation interval within which the entry disappeared rather than proving a TTL overrun |
 
 Use source-event time to order behavior, Manager receipt time to review event arrival and ingestion time to examine arrival in the index, since these timestamps describe different stages of processing. Sysmon's source time and the Windows Event Log system time must also remain distinct during comparison with UTC preserved in exports and UTC+07:00 used for the Kibana display.
