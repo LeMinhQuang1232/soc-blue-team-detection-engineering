@@ -1,23 +1,52 @@
 # Configuration Inventory
 
-These files consolidate configuration examples from the supplied guides. They are **reviewable references and fragments**, not a full export of every installed configuration. No certificate keys, htpasswd database, SSH private key, password, or pfSense `config.xml` is included.
+This directory groups the A13 configuration examples by host role. The files are based on the lab setup guides and include the documented updates for collection, detection and ELK integration. Apply each example to the relevant VM and merge configuration fragments into the existing setup.
 
-| Directory | Files and purpose |
+Passwords, Nginx authentication files, private keys and complete pfSense configuration backups are kept outside the public repository.
+
+| Directory | Contents |
 |---|---|
-| `soc/` | Elasticsearch/Kibana loopback settings; two Logstash pipelines; Wazuh localfile/global snippets and JSON/SSH rules; rsyslog, static network and Chrony examples |
-| `dmz/` | Nginx proxy/auth/logging, dnsmasq zone, marker rule, Wazuh localfiles, app service, rotation, static network and Chrony examples |
-| `windows/` | Sysmon process/network filters and Wazuh Agent snippets |
-| `baselines/` | Field-selected frozen B0/B1 values with explicit export provenance |
+| `soc/` | Elasticsearch and Kibana settings, 2 Logstash pipelines, Wazuh collection and detection rules, rsyslog, network and Chrony examples |
+| `dmz/` | Nginx proxy and logging settings, dnsmasq configuration, Suricata marker rule, Wazuh inputs, application service, log rotation, network and Chrony examples |
+| `windows/` | Sysmon process and network filters plus Wazuh Agent configuration fragments |
+| `baselines/` | Selected settings from the original baseline and the baseline adjusted for the S4 retest |
 
-## Merge and Validate
+## Applying the Configurations
 
-* Replace `LAB_INTERFACE` with the observed adapter name. Preserve the documented addresses/subnets; do not apply netplan examples blindly to the administration host.
-* Merge Wazuh snippets into the appropriate existing sections. They are not complete `ossec.conf` replacements.
-* Create the Nginx Basic Authentication file locally. Keep app backend bound to loopback. Nginx overwrites the actor/source headers before forwarding; clients cannot become another actor by supplying a header alone.
-* The consolidated Nginx reference protects both record routes and S5 lab routes. It includes the guide's actor/request-ID additions, and is not claimed as a byte-identical historical file.
-* The alert pipeline reads `alerts.json`; it does not ingest all `archives.json`. The direct pipeline reads `scenario-direct.jsonl`. Keep both listed in `pipelines.yml` with separate sincedb paths.
-* The baseline exports preserve the gates used for analysis. They omit unrelated source metadata and are not byte-identical complete historical baselines. Use their included provenance to distinguish them from the original hashes in run exports.
+- **Network settings:** Replace `LAB_INTERFACE` with the actual interface name on the target VM. Check its address, subnet and gateway before applying the netplan configuration.
+- **Wazuh:** Merge the supplied fragments into the appropriate sections of the existing `ossec.conf`. Retain the Agent connection settings and other required configuration.
+- **Nginx:** Create `/etc/nginx/a13.htpasswd` locally and keep the application backend bound to `127.0.0.1:8080` so remote clients reach it through Nginx. The reference enables Basic Authentication for the record and S5 routes. It forwards the authenticated HTTP user as the application `actor` together with the client address. Request IDs are used to match application audit records with Nginx access-log entries.
+- **Logstash:** Enable both `a13` and `a13_scenario` in `pipelines.yml`. Each pipeline uses a separate persistent `sincedb` file to record its position in the input log.
 
-Check syntax with the installed component before restarting it: `nginx -t`, `suricata -T`, Wazuh analysis/config checks, and the installed Logstash configuration-test command. Validate permissions and group access to the logs. The publication's static checks do not claim those services were re-deployed in the review workspace.
+### Logstash Inputs
 
-[Deployment](../docs/deployment.md) · [Source provenance](../src/source-provenance.json) · [Pipeline explanation](../docs/telemetry-pipeline.md)
+| Pipeline | Configuration file | Input |
+|---|---|---|
+| `a13` | [`soc/a13.conf`](soc/a13.conf) | Wazuh alerts from `/var/ossec/logs/alerts/alerts.json` |
+| `a13_scenario` | [`soc/a13-scenario.conf`](soc/a13-scenario.conf) | A13 incident, response and verification records from `/var/log/a13/scenario-direct.jsonl` |
+
+The Wazuh alert pipeline forwards records that appear in `alerts.json`. It does not index every event stored in the Manager archives.
+
+## Baseline References
+
+A baseline stores the reference values and thresholds used by the runner. The evaluation documentation uses **B0** and **B1** as shorthand for the following files:
+
+| Label | File | Purpose |
+|---|---|---|
+| B0 | [`baseline-v1.json`](baselines/baseline-v1.json) | Original baseline settings |
+| B1 | [`baseline-s4-posttune.json`](baselines/baseline-s4-posttune.json) | Adjusted baseline used for the S4 retest |
+
+For the S4 retest, `dns_max_label` changed from 44 to 20. The other thresholds remained unchanged.
+
+These files contain selected settings exported from the recorded run baselines. Match them to the evaluation results using `baseline_id`. The original artifact hashes in the run records refer to the complete historical files, rather than these selected exports.
+
+## Validation
+
+Run configuration checks on the relevant VM before restarting services:
+
+- **DMZ:** Validate Nginx with `nginx -t` and Suricata with `suricata -T`.
+- **SOC:** Run the Wazuh configuration checks and the installed Logstash configuration-test command using `--config.test_and_exit`.
+
+Check file ownership, directory permissions and the service account’s access to its input logs. After restarting, confirm that the service is running, generate a harmless test event and verify that it reaches the expected collection and analysis path.
+
+[Deployment](../docs/deployment.md) · [Source provenance](../src/source-provenance.json) · [Telemetry pipeline](../docs/telemetry-pipeline.md)
