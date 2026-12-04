@@ -1,42 +1,45 @@
 # S3 — Object-Level Authorization Violation
 
-## Independent Ownership Contract
+## Ownership and Authorization Contract
 
-The lab assigns record 1 to `testerA` and record 2 to `testerB`. Nginx authenticates the HTTP actor and overwrites the backend identity header. The vulnerable application profile permits the controlled non-owner update; the safe profile enforces ownership.
+The lab assigns record 1 to `testerA` and record 2 to `testerB` while Nginx authenticates the HTTP actor and overwrites the identity header passed to the backend. The vulnerable application profile allows the controlled non-owner update whereas the safe profile enforces the ownership rule.
 
-S3 requires a non-owner POST to a known record, stable record ID and owner before/after, a changed value, and `actual_authz=allow`. This verifies the effect instead of treating every unusual URI or successful response as a BOLA incident.
+An S3 detection requires a non-owner POST to a known record with the record ID and owner unchanged between the before-and-after states, a modified value and `actual_authz=allow`. These conditions verify that an unauthorized modification actually occurred rather than treating an unusual URI or a successful HTTP response alone as a BOLA incident.
 
-## Selected Positive
+## Selected Positive Run
 
-In `S3_RESP_20261119T031224Z`, `testerA` changed record 2, which belongs to `testerB`.
+The selected positive run, `S3_RESP_20261119T031224Z`, records `testerA` changing record 2 even though the ownership contract assigns that record to `testerB`.
 
+<p align="center">
+  <img src="../screenshots/05-s3/A13-S3-02__unauthorized-record-change-before__143.png" alt="Record identity, owner, and value before the non-owner update">
+</p>
 
-![Record state before the non-owner update](../screenshots/05-s3/A13-S3-02__unauthorized-record-change-before__143.png)
+<p align="center"><strong>Figure 143. Record state before the non-owner update.</strong></p>
 
-**Figure 143. Record state before the non-owner update.**
+The initial state establishes the record's identity, owner and existing value providing the reference against which the later modification is checked. Expected ownership comes from the fixed lab contract rather than a label supplied by the client generator.
 
-The before-state establishes the protected record, its owner, and its existing value. Ownership is a fixed lab contract rather than a label supplied by the client generator.
+<p align="center">
+  <img src="../screenshots/05-s3/A13-S3-02__unauthorized-record-change-after__144.png" alt="Record state after the unauthorized update with identity and owner preserved">
+</p>
 
+<p align="center"><strong>Figure 144. Record state after the unauthorized update.</strong></p>
 
-![Record state after the unauthorized update](../screenshots/05-s3/A13-S3-02__unauthorized-record-change-after__144.png)
-
-**Figure 144. Record state after the unauthorized update.**
-
-The record keeps the same identity and owner while its value changes. Together with the authenticated non-owner and allowed application decision, this supplies the behavioral effect needed for S3. The selected evaluation is TP with 51.299 seconds of phase-to-emission latency.
+The unchanged record ID and owner, the modified value and the authenticated non-owner's allowed application decision together establish the effect required for S3. The selected run is evaluated as TP with a saved latency of **51.299 seconds** from the marked phase start to the emission of the target detection.
 
 ## Safe Profile and Additional Controls
 
-`S3_N3_20261116T154449Z` is the selected safe-profile TN: the non-owner update is denied and the value is unchanged.
+In the selected safe-profile run, `S3_N3_20261116T154449Z`, the application denies the non-owner update and preserves the original value, resulting in a TN evaluation for S3.
 
+<p align="center">
+  <img src="../screenshots/05-s3/A13-S3-04__safe-profile-tn-evaluation__152.png" alt="True-negative S3 evaluation under the safe application profile">
+</p>
 
-![Safe-profile control evaluated against S3](../screenshots/05-s3/A13-S3-04__safe-profile-tn-evaluation__152.png)
+<p align="center"><strong>Figure 152. Safe-profile control evaluated against S3.</strong></p>
 
-**Figure 152. Safe-profile control evaluated against S3.**
+The result remains negative for S3 because the unauthorized record modification did not occur, supporting the ownership control for this tested request. It does not imply that every request was ordinary or that a separate web-policy signal could not be present.
 
-The target remains negative because the unauthorized modification did not occur. This is a control for the ownership invariant, not a claim that all requests were ordinary or that no separate web-policy signal could exist.
+Auxiliary checks cover an authorized owner update, an encoded non-owner POST, an encoded owner GET and `DELETE /health`, allowing the recorded behavior to be compared across different actors, paths and methods. URI normalization helps interpret the encoded paths while an encoded owner GET or an invalid method can produce a `WEB_POLICY` signal and still remain TN for S3 because no forbidden record change was established.
 
-Auxiliary checks cover an authorized owner update, an encoded non-owner POST, an encoded owner GET, and `DELETE /health`. URI normalization helps interpret the encoded path. An encoded owner GET or an invalid method can produce a `WEB_POLICY` signal while remaining TN for S3, because a forbidden record change was not established.
-
-These experiments demonstrate a seeded authorization defect and its safe-profile control. They do not demonstrate SQL injection, remote code execution, or compromise of an external service.
+These experiments demonstrate the seeded authorization defect and its safe-profile control without establishing SQL injection, remote code execution or compromise of an external service.
 
 [All S3 screenshots](../screenshots/05-s3/README.md) · [Specification checks](../docs/detection-engine.md)
