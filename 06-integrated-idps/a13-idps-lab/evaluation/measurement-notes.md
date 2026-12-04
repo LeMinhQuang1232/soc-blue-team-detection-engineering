@@ -1,4 +1,4 @@
-# Timing, Coverage, and Limits
+# Timing, Coverage and Limits
 
 ## Distinct Time Measurements
 
