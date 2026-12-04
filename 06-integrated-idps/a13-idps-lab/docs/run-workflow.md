@@ -1,58 +1,73 @@
 # Baseline and Run Workflow
 
-The public runner is the recovered SOC source snapshot. Use a new Run ID for a new experiment. Replaying old evidence under a new label does not make it an independent live test.
+The public runner contains the recovered SOC source snapshot used to document the A13 workflow. Assign a unique Run ID to every new experiment so that its configuration, activity and evidence remain traceable and distinguish a new live execution from any replay or review of historical evidence.
 
 ## Before the Run
 
-1. Record the policy profile, software/source versions, and chosen baseline.
-2. Check clocks, Agent connections, service health, disk space, and stale PF entries.
-3. Start the relevant DMZ capture/log collection and initialize the Windows client evidence directory.
-4. Decide whether the run is calibration, validation, development, or test, and whether response is allowed.
+Complete the following preparation before starting a scenario:
 
-Use `DEFAULT` for the normal HTTP/DNS policy. Only the designated Windows source receives temporary SSH access in `OBSERVE_SSH` or `CHAIN_OBSERVE`. These firewall profiles are different from the application's `safe`/`vulnerable` modes.
+1. Record the firewall policy profile, software and source versions and selected baseline.
+2. Check time synchronization, Agent connections, service health, available disk space and any stale PF block entries.
+3. Prepare the relevant DMZ capture and log collection together with the Windows client evidence directory.
+4. Set the run purpose to calibration, validation, development or test4 and decide whether automated response is allowed.
+
+Use `DEFAULT` for the normal HTTP/DNS policy or enable the controlled SSH exception for the designated Windows source when using `OBSERVE_SSH` or `CHAIN_OBSERVE`. These profiles control the firewall and runner behavior while the application’s `safe` and `vulnerable` modes determine its authorization behavior.
 
 ## Begin and Watch on SOC
 
-The example is an alert-only S3 test; it does not enable containment:
+The following example starts an alert-only S3 test with containment disabled:
 
 ```bash
 R="S3_REVIEW_$(date -u +%Y%m%dT%H%M%SZ)"
+
 sudo a13-run begin --run "$R" --scenario S3 --case S3-A1-A2 \
   --profile DEFAULT --focus S3 --purpose test --label attack \
   --baseline /opt/a13/scenarios/baseline-v1.json
+
 sudo a13-run watch --run "$R" --seconds 900
 ```
 
-Expected: `RUN_READY` from begin and a live watch in that SOC console. Use another SOC console for phase markers and end/confirmation. `watch` is intentionally a finite process, not a daemon that can be interrupted and resumed without checking state.
+The `begin` command should print `RUN_READY` after which the watch runs in that SOC console for the configured observation period. Keep this console open and use a second SOC console for phase markers and run completion, setting `R` there to the same Run ID.
 
-On Windows, load `C:\A13_LAB\A13-Client.ps1` and run `Start-A13Client` with the exact Run ID printed by SOC. Run only the scenario activity defined in its page.
+The watch is a finite process whose state must be checked after any interruption rather than a background daemon that can be stopped and resumed without review.
 
-## Phase, End, Confirm, and Evaluate
+On Windows, load `C:\A13_LAB\A13-Client.ps1` and call `Start-A13Client` with the exact Run ID printed by SOC. Once the watch is ready, execute the controlled activity described on the scenario page.
 
-Record the attack phase before the relevant controlled action:
+## Record Phases and Complete the Run
+
+Record the attack phase immediately before the corresponding controlled action:
 
 ```bash
 sudo a13-run phase --run "$R" --name ATTACK_START
 ```
 
-After source activity and any required recovery have completed:
+Keep the watch running until the source activity and any required recovery checks are complete then request the end of the run:
 
 ```bash
 sudo a13-run end --run "$R"
-sudo a13-run confirm --run "$R" --valid yes --note 'Behavior checked against source and client evidence.'
+```
+
+Wait for `WATCH_ENDED` in the watch console before confirming and evaluating the run. After checking the intended behavior against independent source and client evidence, record the confirmation and generate the evaluation:
+
+```bash
+sudo a13-run confirm --run "$R" --valid yes \
+  --note 'Behavior checked against source and client evidence.'
+
 sudo a13-run evaluate --runs "$R"
 ```
 
-Expected: saved `ground_truth.json`, `analysis.json`, and `evaluation.json`. Set `--valid yes` only after checking the intended behavior independently. A test generator that did not execute correctly is not a clean negative control.
+The completed evidence should include `ground_truth.json`, `analysis.json` and `evaluation.json`. Set `--valid yes` only when the intended activity has been verified because a generator that failed to execute does not provide a valid negative control.
 
 ## Baseline and Source Handling
 
-`fit` combines calibration runs into a baseline candidate. Validate the candidate separately and use `freeze --file ... --note ...` before a test. The published baseline files are field-selected historical snapshots; do not overwrite them in place to make an old miss disappear.
+Use `fit` to combine calibration runs into a baseline candidate, validate that candidate separately then freeze it with `freeze --file ... --note ...` before using it for a test. The published baseline files are historical snapshots selected from the lab evidence and should remain unchanged so that earlier results including missed detections can still be reproduced and explained.
 
-The runner reads complete JSON lines from source marks. If a watch is interrupted, a source is copy-truncated, or telemetry becomes incomplete, preserve the run and record the error. Do not erase the attempt and report a later successful one as if it were the same execution.
+The runner reads complete JSON lines from the recorded source marks. If the watch is interrupted, a source file is copy-truncated or telemetry becomes incomplete, preserve the affected run and document the error so that a later successful attempt remains identifiable as a separate execution.
 
 ## Evidence Folder
 
-A run contains its metadata, ground truth, baseline, normalized evidence, analysis, evaluation, and any emitted detection/incident/response/verification records. Keep client logs and capture hashes associated with that Run ID. [Measurement notes](../evaluation/measurement-notes.md) explain why a missing optional response file is expected in an alert-only run.
+Each run keeps its metadata, ground truth, baseline, normalized evidence, analysis and evaluation along with any detection, incident, response or verification records produced during execution. Associate client logs and capture hashes with the same Run ID so that the activity can be followed across systems.
 
-[Back to the project overview](../README.md).
+The [measurement notes](../evaluation/measurement-notes.md) explain which artifacts are expected for each run type, including why an alert-only run may have no optional response file.
+
+[← Back to the project overview](../README.md)
