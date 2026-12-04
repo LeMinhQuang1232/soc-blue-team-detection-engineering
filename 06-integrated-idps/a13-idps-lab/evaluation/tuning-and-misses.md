@@ -1,34 +1,40 @@
-# Misses, Tuning and Retest
+# Misses, Tuning, and Retest
 
 ## Preserved Misses
 
+The selected runs below retain their original missed outcomes with the findings identifying which detection conditions were not met.
+
 | Selected run | Target | Finding |
 |---|---|---|
-| `S1_E1_20261114T155210Z` | S1 | Port diversity reached four, but peak denies were eight against a gate of 22. Timing and volume both differ. |
-| `S2_E1_20261116T134904Z` | S2 | The slow multi-user sequence did not reach the five-failure window gate. |
-| `S2_A2_20261115T061352Z` | S2_CHAIN | The stronger chain target was not completed, despite S2 component activity. |
-| `S4_E1_20261119T134433Z` | S4 | Maximum DNS label length 20 failed B0's gate of 44 while the payload was reconstructed. |
+| `S1_E1_20261114T155210Z` | S1 | Port diversity reached 4 but the peak deny count was 8 against a threshold of 22 with differences in both timing and volume. |
+| `S2_E1_20261116T134904Z` | S2 | The slow authentication sequence across multiple users did not reach 5 failures within the detection window. |
+| `S2_A2_20261115T061352Z` | S2_CHAIN | S2 component activity was present but the complete chain detection required by `S2_CHAIN` was not produced. |
+| `S4_E1_20261119T134433Z` | S4 | The receiver reconstructed the payload but the maximum DNS label length of 20 remained below B0's threshold of 44. |
 
-A missed target is not repaired by showing a different successful run. Development results explain feasibility; the original test keeps its FN cell.
+Successful development runs can demonstrate that a detection is feasible but they do not replace the evidence or outcome of a different test. Each original missed run therefore retains its FN classification even when a later run successfully detects the behavior.
 
 ## S4 Controlled Threshold Change
 
-Only `dns_max_label` changed, from 44 in B0 to 20 in B1. The remaining DNS feature gates stayed fixed. The pre/post receiver outputs show 164 fragments and the same 2,048-byte payload checksum. The retest produced S4 TP.
+The S4 retest changed only `dns_max_label` reducing its value from 44 in B0 to 20 in B1 while keeping the remaining DNS feature thresholds unchanged. The receiver outputs before and after tuning show 164 fragments and the same checksum for the 2,048-byte payload with the retest producing an S4 TP under B1.
 
+<p align="center">
+  <img src="../screenshots/11-evaluation/A13-EVAL-03__threshold-diff-and-identical-payload__314.png" alt="Comparison of frozen DNS thresholds and matching reconstructed payload">
+</p>
 
-![Frozen threshold comparison and matched payload](../screenshots/11-evaluation/A13-EVAL-03__threshold-diff-and-identical-payload__314.png)
+<p align="center"><strong>Figure 314. Frozen threshold comparison and matched payload.</strong></p>
 
-**Figure 314. Frozen threshold comparison and matched payload.**
+The comparison isolates the recorded threshold change and confirms that the retest reproduced the known payload supporting detection of the shorter-label variant under B1. Because this was a retest of a known variant without a normal B1 population, it does not provide an independent holdout result or establish performance on normal traffic under the tuned baseline.
 
-The comparison isolates the recorded threshold change and verifies that the known payload was reproduced. It supports coverage of the shorter-label variant under B1. It does not supply a fresh holdout result or a normal B1 population.
-
-Before proposing this change for a broader deployment, run independent normal traffic and additional unseen attack variants under B1, then compare precision/recall/FPR within that baseline. Do not modify the frozen B0 file or recompute old outcomes as though the tuned gate existed originally.
+Before considering B1 for broader deployment, evaluate independent normal traffic and additional unseen attack variants then compare precision, recall and FPR within that baseline. Keep B0 frozen and preserve its historical outcomes under the thresholds originally used rather than recalculating them as though the tuned setting had been present.
 
 ## Improvements Supported by the Gaps
 
-* S1/S2: evaluate longer aggregation or complementary features against normal traffic; document the cost of more sensitive thresholds.
-* S2_CHAIN/S6: retain explicit missing-stage diagnostics, source quality checks and clock bounds rather than inferring success from nearby alerts.
-* S5: validate required size fields and extend independent control/test coverage; keep Windows account, HTTP actor and source-IP identities separate.
-* Operations: persist campaign state and reconcile response ownership if converting the finite lab runner into a continuous service.
+- **S1 and S2:** Evaluate longer aggregation windows or complementary features against normal traffic, documenting the tradeoffs introduced by more sensitive detection settings.
+
+- **S2_CHAIN and S6:** Retain explicit missing-stage diagnostics alongside checks on source quality and clock bounds so that campaign outcomes depend on the required evidence rather than nearby alerts alone.
+
+- **S5:** Validate the required response-size fields and expand independent control and test coverage while keeping Windows account, HTTP actor and source-IP identities distinct.
+
+- **Operations:** When adapting the finite lab runner into a continuous service, persist campaign state and reconcile the ownership of response actions so that ongoing processing can account for existing containment.
 
 [Evaluation overview](README.md) · [S4 analysis](../scenarios/s4-dns-behavior.md)
