@@ -2,43 +2,46 @@
 
 ## Behavior and Detection
 
-The Windows endpoint probes DMZ ports across pfSense. Under `DEFAULT`, denied connections establish fan-out; an allowed HTTP or DNS request then supplies a later service observation. The anomaly gate requires both at least **four distinct denied destination ports** and **22 denies** in a 60-second window. The S1 incident additionally requires the later permitted service within the 600-second campaign window.
+The Windows endpoint probes DMZ ports through pfSense under the `DEFAULT` profile then sends a permitted HTTP or DNS request to the same target. The anomaly condition requires at least **4 distinct denied destination ports** and **22 denied events** within a 60-second window while the complete S1 incident also requires subsequent permitted service activity within the 600-second campaign window.
 
-This is a constrained lab sequence. A deny burst alone is a signal, and an HTTP 200 alone is ordinary application access. The incident joins those observations for the fixed lab source and target.
+This rule links 2 observations for the fixed lab source and target: denied port fan-out followed by permitted service access. A deny burst alone provides a reconnaissance signal while an HTTP `200` response alone can represent ordinary application access so the incident depends on the relationship between these observations.
 
 ## Positive Run
 
-`S1_BLOCK_20261118T155546Z` used B0 and allowed response with TTL 120 seconds.
+The positive run `S1_BLOCK_20261118T155546Z` used baseline B0 with response enabled and a configured TTL of 120 seconds.
 
+<p align="center">
+  <img src="../screenshots/03-s1/A13-S1-02__denied-port-counts__095.png" alt="Denied destination-port observations for the positive S1 run">
+</p>
 
-![Denied-port observations for the positive S1 run](../screenshots/03-s1/A13-S1-02__denied-port-counts__095.png)
+<p align="center"><strong>Figure 095. Denied-port observations for the positive S1 run.</strong></p>
 
-**Figure 095. Denied-port observations for the positive S1 run.**
+The firewall records provide the denied destination-port counts used to assess the fan-out stage while Suricata on DMZ only observes traffic that reaches its network interface. Probes dropped by pfSense before forwarding therefore require firewall-side evidence rather than independent confirmation from the DMZ sensor.
 
-The firewall-derived counts preserve the denied destinations seen during this run. They support the fan-out stage from the firewall side; DMZ Suricata cannot independently record connections that pfSense dropped before delivery.
+<p align="center">
+  <img src="../screenshots/03-s1/A13-S1-03__saved-correlated-incident__100.png" alt="Saved S1 incident with references to its supporting evidence">
+</p>
 
+<p align="center"><strong>Figure 100. S1 incident and its linked evidence.</strong></p>
 
-![S1 incident and its linked evidence](../screenshots/03-s1/A13-S1-03__saved-correlated-incident__100.png)
-
-**Figure 100. S1 incident and its linked evidence.**
-
-The saved incident links the qualifying deny sequence to subsequent permitted service activity. The evaluation records TP, with 31.146 seconds from ATTACK_START to emitted target detection. The response result must be checked separately against PF and fresh connections.
+The saved incident links the qualifying deny sequence with subsequent permitted service activity and is evaluated as a TP with a saved latency of **31.146 seconds** from `ATTACK_START` to the emission of the target detection. This detection result does not independently verify containment which must be assessed separately through PF observations and fresh client connections.
 
 ## Normal Control and Miss
 
-`S1_N2_FINAL4_20261126T032520Z` is the selected normal control. Thirty successful health requests and observed benign DNS did not satisfy S1; it was evaluated TN.
+The selected normal control, `S1_N2_FINAL4_20261126T032520Z`, includes 30 successful health requests and observed benign DNS activity without satisfying the S1 conditions resulting in a TN evaluation.
 
-The selected variant `S1_E1_20261114T155210Z` was confirmed as executed but evaluated FN. Eight port attempts were spaced approximately 15 seconds apart over 130.054 seconds. The whole run had eight destination ports and sixteen denies, while the peak 60-second feature had four ports and eight denies.
+The variant `S1_E1_20261114T155210Z` was confirmed as executed but evaluated as FN with 8 port attempts spaced approximately 15 seconds apart across a recorded span of **130.054 seconds**. The full run contained 8 destination ports and 16 denies while the peak 60-second feature window contained 4 ports and 8 denies.
 
+<p align="center">
+  <img src="../screenshots/03-s1/A13-S1-05__slow-scan-window-features__108.png" alt="Window features recorded for the missed S1 variant">
+</p>
 
-![Window features in the missed S1 variant](../screenshots/03-s1/A13-S1-05__slow-scan-window-features__108.png)
+<p align="center"><strong>Figure 108. Window features in the missed S1 variant.</strong></p>
 
-**Figure 108. Window features in the missed S1 variant.**
-
-The port-diversity gate reaches four, but the deny count remains below 22. This explains the saved miss under B0. Both timing and total volume differ from the positive case, so the evidence does not isolate scanning speed as the only cause.
+The window reaches the required port diversity of 4 but its deny count remains below 22, explaining why the anomaly condition was not satisfied under B0. Since both timing and total event volume differ from the positive case, this comparison does not isolate scanning speed as the sole cause of the miss.
 
 ## Interpretation
 
-The detector demonstrates one behavioral rule with an explicit window. It does not establish universal scan coverage or a production false-positive rate. Longer aggregation or alternative evidence could address this miss, but changing the threshold requires a new baseline and normal controls rather than retroactively relabeling this run.
+The results demonstrate a behavioral rule with explicit thresholds and observation windows while leaving universal scan coverage and production false-positive rates outside the scope of this evaluation. Longer aggregation or alternative evidence could be evaluated to address the miss but any threshold change requires a new baseline and normal controls while preserving the original run's FN outcome.
 
 [All S1 screenshots](../screenshots/03-s1/README.md) · [Metrics](../evaluation/README.md) · [Containment](../docs/active-response.md)
