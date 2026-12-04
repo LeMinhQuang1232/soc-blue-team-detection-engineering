@@ -1,39 +1,50 @@
 # Troubleshooting and Operational Limits
 
-| Symptom | Check | Interpretation / action |
-|---|---|---|
-| No SSH authentication events | PF profile, filterlog, then canonical DMZ auth.log | Default deny prevents the target service from seeing the attempt. Use the documented observation profile for the controlled test. |
-| No S6 incident but S2/S3 components exist | Recon gate, ordered impact/FIM join, 600-second bound, selected target | Component detection does not satisfy the campaign contract. Preserve the target TN/FN result. |
-| No Kibana result | Data view, absolute dates, run ID, route and source files | Archives are not all indexed. A later review import needs a separate index and import metadata. |
-| Wazuh GUI is empty | Native index inventory, date range, Filebeat state | Native Wazuh Indexer is not the Elasticsearch backend used by A13. |
-| Indexer cannot bind 9200/9300 | `sudo ss -lntp` and active services | Elasticsearch and Wazuh Indexer share these default ports in this installation. Stop the alternate stack before switching. |
-| Dashboard returns 503 after start | Service logs, indexer HTTPS and readiness | Active systemd state can precede application readiness. HTTP 401 from the indexer shows a responding authenticated endpoint, not a successful login. |
-| DNS/apt reports temporary name-resolution failure | Default route, pfSense update policy, configured resolver | Repair the installation path before retrying package installation. This is separate from scenario DNS behavior. |
-| Clock is offset | `chronyc sources -v`, `chronyc tracking`, Windows time, PF clock | Synchronize before a new run. A later corrected clock does not rewrite earlier source timestamps. |
-| PF table is present but connection succeeds | Rule order, relevant source/destination, preexisting state, fresh connection | Membership is not enforcement proof. Check PF counters/state and a newly opened permitted service flow. |
-| PF table is absent but SSH still fails | Observation profile and default deny | Validate recovery before restoring default SSH deny. |
-| EVE JSON parse errors | Line-numbered parse review and retained raw file | The recorded check found three malformed lines out of 13,171. Preserve the caveat instead of silently discarding it. |
+The checks below help distinguish configuration and collection problems from the detection outcomes recorded during a scenario. Review the relevant traffic path, source evidence and run settings before interpreting a missing alert or failed connection.
+
+## Common Symptoms and Checks
+
+| Symptom | What to check | Interpretation and recommended action |
+| :--- | :--- | :--- |
+| No SSH authentication events | Firewall profile, pfSense filterlog and the canonical DMZ `/var/log/auth.log` | The default SSH deny can block a connection before it reaches the target service so use the documented observation profile when the controlled test requires authentication events. |
+| No S6 incident although S2/S3 components are present | Reconnaissance gate, ordered impact/FIM join, 600-second campaign window and selected evaluation target | Component detections alone do not satisfy the S6 campaign contract so retain the selected target’s TN or FN result rather than treating those components as a successful campaign detection. |
+| No results in Kibana | Data view, absolute time range, Run ID, ingestion route and source files | Not every archive record is indexed in Elasticsearch and any later review import must use a separate index with metadata identifying the import. |
+| No data in the Wazuh GUI | Native index inventory, selected time range and Filebeat state | The native Wazuh Indexer uses a different data store from the Elasticsearch backend used by A13 so an empty native view does not establish that the A13 records are missing. |
+| Indexer cannot bind to ports 9200 or 9300 | Listening processes with `sudo ss -lntp` and the active service list | Elasticsearch and Wazuh Indexer use the same default ports in this installation so stop the alternate stack before switching backends. |
+| Dashboard returns HTTP 503 after startup | Service logs, indexer HTTPS access and application readiness | A service can report `active` before the application is ready while HTTP 401 from the indexer confirms that the endpoint responds and requires authentication rather than proving a successful login. |
+| DNS or apt reports a temporary name-resolution failure | Default route, pfSense update policy and configured resolver | Restore the routing, access and name-resolution path needed for installation before retrying package operations, keeping this issue separate from the DNS behavior evaluated in a scenario. |
+| System clock is offset | `chronyc sources -v`, `chronyc tracking`, Windows time status and the pfSense clock | Synchronize the systems before starting a new run while retaining the original timestamps in historical evidence because a later clock correction does not rewrite them. |
+| PF table contains the source but a connection still succeeds | Rule order, source and destination addresses, existing states and a fresh connection attempt | Table membership alone does not prove enforcement so inspect PF counters and state alongside a newly opened connection to a service permitted by the active profile. |
+| PF entry is absent but SSH still fails | Observation profile and the default SSH deny | Verify recovery while the controlled SSH exception is still enabled then restore the default deny after the recovery check is complete. |
+| EVE JSON parsing reports errors | Line-numbered parsing results and the retained raw file | The recorded check found 3 malformed lines among 13,171 lines which must remain documented as a data-quality limitation rather than being silently discarded. |
 
 ## Switching Back to the Core ELK Stack
 
-On the recorded 3.8 GiB SOC VM, the native GUI review temporarily stopped Elasticsearch, Logstash and Kibana to free resources and avoid port collisions. The core stack can be restored from the SOC console after the GUI review:
+During the native Wazuh GUI review, Elasticsearch, Logstash and Kibana were temporarily stopped on the recorded 3.8 GiB SOC VM to free resources and avoid port conflicts. To restore the core ELK stack afterward, use the SOC console to stop the native dashboard and indexer then start Elasticsearch and check its readiness:
 
 ```bash
 sudo systemctl stop wazuh-dashboard wazuh-indexer
 sudo systemctl start elasticsearch
 systemctl is-active elasticsearch
 curl -fsS http://127.0.0.1:9200/
+```
+
+Wait until Elasticsearch responds successfully before starting Logstash and Kibana, repeating the readiness check if the service is still initializing:
+
+```bash
 sudo systemctl start logstash kibana
 systemctl is-active wazuh-manager logstash kibana
 curl -sS -o /dev/null -w 'KIBANA_HTTP=%{http_code}\n' http://127.0.0.1:5601/
 ```
 
-Wait for Elasticsearch to answer before starting its dependents. Kibana may return 503 while initializing, then a ready HTTP response. Restore Filebeat only to its documented pre-review state; do not start it blindly against the wrong backend. Wazuh Manager remains the collector during this switch. These are operational instructions, not a claim that restoration has been executed by the package.
+Kibana may initially return HTTP 503 while its application initializes so check again once startup has progressed. Restore Filebeat only to its documented pre-review state and confirm its intended backend before enabling it.
+
+Wazuh Manager remains the collector during this switch while the dashboard and indexing services determine which stored data can be searched through each interface. These commands describe the restoration procedure and do not establish that restoration has already been performed.
 
 ## Known Quality Boundaries
 
-A Suricata stats snapshot showed 3,526 kernel packets and zero kernel drops; that does not establish zero loss throughout every experiment. The DMZ clock was substantially offset before correction. Current NTP screenshots demonstrate later state, while event/receipt timestamps and explicit review windows constrain historical comparisons.
+One Suricata statistics snapshot recorded 3,526 kernel packets with zero kernel drops which supports that observation interval but does not establish loss-free capture across every experiment. The DMZ clock was also substantially offset before correction so historical comparisons must account for source-event timestamps, receipt timestamps and the explicitly recorded review windows while current NTP screenshots describe the later synchronization state.
 
-The finite runner watch process is not a persistent, crash-resilient correlation service. A reboot can leave application services, run state, or response metadata requiring reconciliation. Check PF status and clear only the run-owned response before beginning a new experiment.
+The runner’s finite watch process does not provide persistent, crash-resilient correlation and a reboot may leave application services, run state or response metadata requiring review and reconciliation. Before starting another experiment, inspect PF status, identify any remaining response entry and clear it only after confirming the run that owns it.
 
-[Back to the project overview](../README.md).
+[← Back to the project overview](../README.md)
