@@ -1,6 +1,6 @@
 # Telemetry Collection and ELK Pipeline
 
-The runner reads received evidence on SOC. Wazuh handles collection, decoding, base alerts, and FIM; the Python runner adds the experiment-specific feature and campaign logic.
+Wazuh collects and decodes telemetry, produces base alerts and records file integrity changes while the Python runner reads the evidence received on SOC to calculate scenario-specific features and correlate events into incidents. Their outputs reach Elasticsearch through 2 Logstash pipelines allowing Kibana to present Wazuh alerts alongside the runner's incident, response and verification records.
 
 ```mermaid
 flowchart TB
@@ -16,48 +16,52 @@ flowchart TB
 
 ## Inputs and Outputs
 
-| Source or output | Canonical location | Use |
+The collection paths below identify the canonical sources used by the lab and the files that connect the runner to Wazuh and Logstash.
+
+| Source or output | Canonical location | Purpose |
 |---|---|---|
-| pfSense syslog | SOC `/var/log/a13/pfsense.log` | Permitted/denied traffic and rule context |
-| SSH authentication | DMZ `/var/log/auth.log` | Failed and accepted logins |
-| HTTP access | DMZ `/var/log/nginx/a13-access.jsonl` | Method, URI, actor, request ID, status, response bytes |
-| Application audit | DMZ `/var/log/a13/app-audit.jsonl` | Ownership, before/after records, upload metadata |
-| SSH impact | DMZ `/var/log/a13/ssh-impact.jsonl` | Synthetic file path/hash and session context |
-| Suricata | DMZ `/var/log/suricata/eve.json` | Alerts and network observations at the DMZ NIC |
-| Manager archive | `/var/ossec/logs/archives/archives.json` | Received records, including non-alerting inputs |
-| Custom detection | SOC `/var/log/a13/custom.jsonl` | Runner output wrapped by Wazuh rule 110101 |
-| Direct events | SOC `/var/log/a13/scenario-direct.jsonl` | Incidents, responses, and verification |
+| pfSense syslog | SOC `/var/log/a13/pfsense.log` | Permitted and denied traffic including firewall rule context |
+| SSH authentication | DMZ `/var/log/auth.log` | Failed and accepted authentication attempts |
+| HTTP access | DMZ `/var/log/nginx/a13-access.jsonl` | Request method, URI, actor, request ID, status and response bytes |
+| Application audit | DMZ `/var/log/a13/app-audit.jsonl` | Record ownership, before-and-after values and upload metadata |
+| SSH impact | DMZ `/var/log/a13/ssh-impact.jsonl` | Synthetic file path and hash together with session context |
+| Suricata | DMZ `/var/log/suricata/eve.json` | Alerts and network observations from traffic reaching the DMZ adapter |
+| Manager archive | SOC `/var/ossec/logs/archives/archives.json` | Received records including inputs that do not generate alerts |
+| Custom detection | SOC `/var/log/a13/custom.jsonl` | Runner detections collected by Wazuh and associated with rule `110101` |
+| Direct events | SOC `/var/log/a13/scenario-direct.jsonl` | Incident, response and verification records sent directly to Logstash |
 
-Pipeline `a13` reads only Manager `alerts.json`. Pipeline `a13_scenario` reads the direct JSONL file. Both write `a13-events-*` with a deterministic document ID based on the promoted A13 event ID where present. The original Wazuh record remains nested for comparison.
+Pipeline `a13` reads the Manager's `/var/ossec/logs/alerts/alerts.json` while `a13_scenario` reads `/var/log/a13/scenario-direct.jsonl`. Both pipelines write to `a13-events-*` and use the promoted A13 event ID when available to construct deterministic document identifiers. For Wazuh-derived documents, the original Wazuh record remains nested within the indexed document for comparison.
 
+<p align="center">
+  <img src="../screenshots/14-vm-configuration/A13-CFG-14__scenario-direct-pipeline__068.png" alt="Logstash pipeline reading the direct scenario-event file">
+</p>
 
-![Direct scenario-event Logstash route](../screenshots/14-vm-configuration/A13-CFG-14__scenario-direct-pipeline__068.png)
+<p align="center"><strong>Figure 068. Direct scenario-event Logstash route.</strong></p>
 
-**Figure 068. Direct scenario-event Logstash route.**
+The configuration reads the scenario-direct JSONL file independently of Manager alerts which explains why an A13 incident or verification record can appear in Kibana without a corresponding native Wazuh alert of the same kind. Keeping each output on its assigned route also avoids sending the same record through both pipelines.
 
-The input is the scenario-direct JSONL file, not Manager alerts. This explains why an A13 incident or verification document can appear in Kibana without a matching native Wazuh alert of the same kind. Sending the same output through both routes would introduce duplication.
+## Normalization and Event Identity
 
-## Normalization and Identity
+The normalizer selects records by source Agent and log location, retaining the original event in `raw_event` alongside its `raw_id` fingerprint, parsed fields, `timestamp_utc` and `time_basis`. It excludes the runner's own custom-detection input to prevent feedback while allowing each source to contribute the fields it actually provides rather than requiring every record to contain a user, process, URI and port.
 
-The normalizer filters source Agent/location and keeps `raw_event`, a fingerprint `raw_id`, parsed fields, `timestamp_utc`, and `time_basis`. It excludes its own custom-detection input to avoid feedback. It does not require every source type to provide a user, process, URI, and port.
+The normalized `raw_id`, Wazuh `id`, emitted A13 `event_id` and Elasticsearch `_id` identify records at different processing stages and should remain distinct during investigation. For HTTP traffic, `request_id` connects the application and Nginx observations of a single client request while Sysmon `ProcessGuid` connects process and network observations on the endpoint. Assigning an HTTP request to a particular process still requires an additional verified correlation.
 
-A normalized `raw_id`, a Wazuh `id`, an emitted A13 `event_id`, and an Elasticsearch `_id` serve different purposes. HTTP `request_id` links one client request to app/Nginx records. Sysmon `ProcessGuid` links process/network observations; an HTTP request needs an additional verified join before it can be assigned to a process.
+<p align="center">
+  <img src="../screenshots/02-telemetry/A13-TEL-02__app-and-nginx-normalized-request-pairs__085.png" alt="Paired application and Nginx observations of HTTP requests">
+</p>
 
+<p align="center"><strong>Figure 085. Paired application and Nginx observations of HTTP requests.</strong></p>
 
-![App and Nginx observations of HTTP requests](../screenshots/02-telemetry/A13-TEL-02__app-and-nginx-normalized-request-pairs__085.png)
+The application and Nginx records provide complementary views of the same request with matching actor, method, URI, status, source, target and request ID helping establish the relationship. These paired observations add context without representing 2 independent HTTP requests, a distinction used by both the S5 correlation logic and the request-coverage calculation.
 
-**Figure 085. App and Nginx observations of HTTP requests.**
+## Timestamps and Ingestion
 
-The paired source records describe different views of the same request. Matching actor, method, URI, status, source/target, and request ID adds context; it does not create two independent HTTP requests. This distinction is required by S5 and by the request-coverage calculation.
+Application and Nginx records can provide source timestamps while SSH and FIM records may use Manager receipt time when the normalized input lacks an unambiguous UTC timestamp. Campaign ordering therefore needs to account for the recorded `time_basis` as well as the timestamp value so that source activity and receipt times are not treated as equivalent.
 
-## Time and Ingest
+The alert pipeline assigns `@timestamp` from the Wazuh timestamp whereas the direct pipeline uses the runner's emission time. As a result, `ingest_delay_ms` has different starting points across the 2 routes and its percentiles must be interpreted within that timing context rather than automatically presented as endpoint-to-screen latency.
 
-App/Nginx events can carry source timestamps. SSH and FIM records may use Manager receipt time when the normalized source has no unambiguous UTC field. Preserve that distinction when ordering a campaign.
+Ingestion control also depends on persistent Logstash sincedb files, complete JSON-line boundaries and stable event identifiers. During an active watch, the runner's current Reader implementation can finish reading the old file after rotation but that behavior does not provide a durable streaming checkpoint or guarantee recovery after a restart.
 
-The alert pipeline uses the Wazuh timestamp for `@timestamp`; the direct pipeline uses runner emission time. `ingest_delay_ms` therefore has different starting points across the two routes. Its percentile is not automatically endpoint-to-screen latency.
-
-Persistent sincedb, valid JSON-line boundaries, and stable event IDs are part of ingestion control. A current Reader implementation can drain an old inode during a live watch, but it is not a durable streaming checkpoint with guaranteed restart recovery.
-
-[Wazuh's server integration guide](https://documentation.wazuh.com/current/integrations-guide/elastic-stack/index.html) documents the alerts-to-Logstash pattern. The A13 direct route is a project-specific addition.
+The [Wazuh server integration guide](https://documentation.wazuh.com/current/integrations-guide/elastic-stack/index.html) describes the alerts-to-Logstash pattern which A13 extends with its project-specific direct route for incident, response and verification records.
 
 [Back to the project overview](../README.md).
