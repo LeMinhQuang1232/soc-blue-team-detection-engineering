@@ -1,50 +1,60 @@
 # Firewall Policy and Response Boundary
 
-These rule tables are transcribed from the supplied four-VM guide. They describe the intended ordered IPv4 policy, not an exported pfSense configuration. Compare the GUI and `pfctl` state before a new run. Keep logging enabled on the experiment rules.
+The following tables describe the intended IPv4 rule order from the supplied four-VM installation guide and should be checked against both the pfSense GUI and the active `pfctl` state before each new run. They document the policy rather than provide an exported pfSense configuration and logging should remain enabled on the experiment rules so that test traffic can be traced during analysis.
 
 ## Aliases
 
-| Alias | Value | Use |
-|---|---|---|
-| `A13_AUTO_BLOCK` | Sentinel `192.0.2.254`; temporary lab source entries | Keeps the PF table present without initially blocking a lab node |
-| `A13_PRIVATE` | RFC1918 ranges: `10/8`, `172.16/12`, `192.168/16` | Exclusion for temporary external update access |
-| `A13_WEB` | TCP 80, 443 | Permitted web traffic |
-| `A13_ENROLL` | TCP 1514; temporary 1515 during enrollment | Agent transport and registration |
+| Alias | Value | Purpose |
+| :--- | :--- | :--- |
+| `A13_AUTO_BLOCK` | Sentinel `192.0.2.254` and temporary lab source entries | Keeps the PF table present while allowing selected lab sources to be added for containment |
+| `A13_PRIVATE` | RFC1918 ranges `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16` | Excludes private destinations from temporary external update access |
+| `A13_WEB` | TCP ports 80 and 443 | Defines the permitted web service ports |
+| `A13_ENROLL` | TCP 1514 with TCP 1515 temporarily included during enrollment | Supports Agent communication and initial registration |
 
-The sentinel is not a VM address. Remove 1515 from the enrollment alias and Manager/host firewall once registration is complete; 1514 remains available for Agent traffic.
+The sentinel keeps the block table populated without initially blocking a lab node as `192.0.2.254` is not assigned to any VM. Once Agent registration is complete, remove port 1515 from `A13_ENROLL` and close the corresponding enrollment access on the Manager’s host firewall while retaining port 1514 for Agent communication.
 
-## USER Interface Order
+## USER Interface Rule Order
 
-| Order | Action / protocol | Source → destination | Port / purpose |
-|---:|---|---|---|
-| 1 | Block any | `A13_AUTO_BLOCK` → DMZ net | Any; containment before service permits |
-| 2 | Pass TCP | WIN `.10.10` → SOC `.30.10` | `A13_ENROLL` |
-| 3 | Block any | USER net → SOC net | Other access denied |
-| 4 | Pass TCP, normally disabled | WIN `.10.10` → DMZ `.20.10` | 22; `OBSERVE_SSH` |
-| 5 | Block TCP | USER net → DMZ `.20.10` | 22; default SSH deny |
-| 6 | Pass TCP | USER net → DMZ `.20.10` | `A13_WEB` |
-| 7 | Pass TCP/UDP | USER net → DMZ `.20.10` | 53; lab DNS |
-| 8 | Block any | USER net → DMZ net | Remaining DMZ traffic |
-| 9 | Pass TCP/UDP | USER net → USER gateway | 53; firewall resolver |
-| 10 | Pass UDP | USER net → USER gateway | 123; internal NTP |
-| 11 | Pass TCP, installation only | USER net → **not** `A13_PRIVATE` | `A13_WEB`; temporary updates |
-| 12 | Block any | USER net → any | Remaining traffic |
+Apply the USER rules in the order shown below so that containment and private-network restrictions take effect before the service and update permissions.
 
-`OBSERVE_SSH` and `CHAIN_OBSERVE` require the controlled SSH exception above the default deny. The latter is also a runner policy preventing early component response. Do not add a general USER allow-any rule or move update permits above private-network denies.
+| Order | Action and protocol | Source → destination | Port and purpose |
+| ---: | :--- | :--- | :--- |
+| 1 | Block any | `A13_AUTO_BLOCK` → DMZ net | All ports, placing containment before service permits |
+| 2 | Pass TCP | WIN `.10.10` → SOC `.30.10` | `A13_ENROLL` for Agent communication and temporary registration |
+| 3 | Block any | USER net → SOC net | Denies all other USER-to-SOC access |
+| 4 | Pass TCP, normally disabled | WIN `.10.10` → DMZ `.20.10` | Port 22 for the controlled `OBSERVE_SSH` exception |
+| 5 | Block TCP | USER net → DMZ `.20.10` | Port 22, enforcing the default SSH restriction |
+| 6 | Pass TCP | USER net → DMZ `.20.10` | `A13_WEB` for permitted web services |
+| 7 | Pass TCP/UDP | USER net → DMZ `.20.10` | Port 53 for lab DNS |
+| 8 | Block any | USER net → DMZ net | Denies remaining USER-to-DMZ traffic |
+| 9 | Pass TCP/UDP | USER net → USER gateway | Port 53 for the firewall resolver |
+| 10 | Pass UDP | USER net → USER gateway | Port 123 for internal NTP |
+| 11 | Pass TCP, installation only | USER net → **not** `A13_PRIVATE` | `A13_WEB` for temporary external updates |
+| 12 | Block any | USER net → any | Denies all remaining traffic |
 
-## DMZ and SOC Interfaces
+Both `OBSERVE_SSH` and `CHAIN_OBSERVE` require the controlled SSH permit to be enabled above the default SSH deny. `CHAIN_OBSERVE` also applies a runner policy that prevents an early component response from interrupting the chain scenario.
 
-DMZ permits its Agent to SOC, then denies other DMZ→SOC traffic. It permits gateway DNS/NTP and temporary external web updates, then denies the rest. It has no broad permission to initiate sessions to Windows. Stateful return traffic is distinct from a new permitted DMZ→USER session.
+Keep this exception limited to the designated Windows source, DMZ SSH service and preserve the private-network denies above the temporary update permit. A general USER allow-any rule would bypass the intended restrictions and change the conditions under which the scenarios are evaluated.
 
-SOC permits the administration host to pfSense HTTPS and the SOC runner to pfSense SSH, followed by gateway DNS/NTP, temporary external web updates and a final deny. HOST→SOC VM access remains directly on Host-Only and is restricted by SOC's host firewall.
+## DMZ and SOC Interface Policies
+
+On the DMZ interface, allow the DMZ Agent to communicate with SOC before denying other DMZ-to-SOC traffic then permit gateway DNS, gateway NTP and temporary external web updates before the final deny. This policy does not grant broad access to initiate connections toward Windows although responses to an already permitted connection can pass through the firewall’s existing state.
+
+On the SOC interface, allow the administration host to reach pfSense over HTTPS and the SOC runner to reach pfSense over SSH followed by gateway DNS, gateway NTP, temporary external web updates and a final deny. Connections from the physical host to the SOC VM travel directly across the Host-Only network so access to the VM must also be restricted by the SOC host firewall.
 
 ## Restricted Helper Setup
 
-Install the reviewed helper at `/root/a13-pf.sh` on pfSense with root ownership and mode 700. The SOC private key stays local at `/root/.ssh/a13_pf`; publish neither it nor a full authorized_keys export. The corresponding firewall key entry must force this helper and disable port forwarding, agent forwarding, X11 forwarding and PTY. Pin the expected firewall host key before using strict host-key checking.
+Install the reviewed helper on pfSense at `/root/a13-pf.sh` with root ownership and mode `700`, and keep the SOC private key at `/root/.ssh/a13_pf` on the SOC VM. Neither the private key nor a complete `authorized_keys` export should be published with the project.
 
-The helper uses `lockf`, root-only metadata in `/conf/a13-response`, and the `A13_AUTO_BLOCK` table. Add its `--reconcile` command to the local cron mechanism described by the guide. Validate table state, expiry metadata and rule order before enabling response. Reconciliation is part of the TTL mechanism, not an independent continuous-availability guarantee.
+Configure the corresponding pfSense `authorized_keys` entry to force execution of the helper and disable port forwarding, agent forwarding, X11 forwarding and PTY allocation. Before enabling strict host-key checking, verify and pin the expected pfSense SSH host key.
 
-On SOC, inspect and recover the fixed lab source with:
+The helper uses `lockf` to coordinate operations, stores root-only response metadata under `/conf/a13-response` and manages temporary entries in `A13_AUTO_BLOCK`. Add its `--reconcile` command through the local cron mechanism described in the installation guide then verify the table contents, expiry metadata and firewall rule order before enabling automated response.
+
+Reconciliation forms part of the TTL cleanup mechanism so its operation must be considered when interpreting an entry’s expiry. It does not independently guarantee continuous service availability.
+
+## Inspect and Roll Back Containment
+
+On SOC, use the following sequence to inspect the PF table, remove the fixed lab source through rollback and check the resulting state:
 
 ```bash
 sudo a13-run pf status
@@ -52,6 +62,8 @@ sudo a13-run pf rollback
 sudo a13-run pf status
 ```
 
-Use rollback after preserving response evidence and confirming which run owns the entry. Verify a fresh connection under its observation profile, then restore default policy. [Containment analysis](active-response.md) explains why membership, matched PF traffic and client failure are separate checks.
+Before issuing rollback, preserve the response evidence and confirm which run owns the temporary entry. After removal, verify a fresh connection under the appropriate observation profile and restore the default policy once verification is complete.
+
+The [containment analysis](active-response.md) explains how PF table membership, traffic matched by the blocking rule and client connection failure provide separate evidence for evaluating the response.
 
 [Deployment](deployment.md) · [Architecture](architecture.md) · [Project overview](../README.md)
