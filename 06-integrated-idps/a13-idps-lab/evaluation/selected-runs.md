@@ -1,6 +1,6 @@
 # Selected Run Register
 
-All timestamps are preserved in the JSON/CSV export. Saved latency is ATTACK_START to emitted target detection, when defined. It is not a common sensor-to-index latency.
+The JSON and CSV exports preserve all recorded timestamps and any available latency value measures the interval from ATTACK_START to the emission of the target detection rather than a standardized sensor-to-index delay.
 
 | Run ID | Focus | Purpose | Baseline | Result | Saved latency (s) |
 |---|---|---|---|---|---:|
