@@ -32,7 +32,7 @@ For this recovery run, the evaluation records an S2 TP with a saved latency of *
 
 The slow variant remains below the failure threshold within the relevant window and therefore retains its FN outcome. Aggregating failures across users does not make this a dedicated password-spraying model and a successful multi-user run shown elsewhere cannot replace the result of this selected test.
 
-## S2_CHAIN Is a Separate Target
+## S2_CHAIN is a Separate Target
 
 `S2_CHAIN` requires a stronger combination of evidence: authentication failures, an accepted `labuser` login, an impact event and a DMZ FIM observation for the same file path with a nonempty SHA-256 value within the defined 120-second interval. The accepted login uses a seeded lab credential and does not represent a password discovered through cracking.
 
