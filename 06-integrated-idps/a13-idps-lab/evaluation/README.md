@@ -2,13 +2,13 @@
 
 ## Unit of Evaluation
 
-One run is evaluated against its declared **focus**, independently of other component detections. `behavior_confirmed` and the saved telemetry-error flag are retained. The selected 18 runs all have confirmed behavior and `telemetry_error=false`; that flag is a saved validity assessment, not proof of perfect capture.
+Each run is evaluated against its declared **focus** so detections for other components do not automatically change the outcome assigned to that target. The evaluation also retains `behavior_confirmed` and the saved telemetry-error flag with all 18 selected runs recording confirmed behavior and `telemetry_error=false`. This flag represents the saved assessment of run validity rather than a guarantee that every event was captured.
 
-The table is recomputed from [selected-runs.json](data/selected-runs.json), a field-selected export of the SOC backup. It is not a fresh execution of historical attacks. Raw archives remain private. Original run/ground-truth/analysis/evaluation hashes accompany each exported row.
+The table is calculated from [selected-runs.json](data/selected-runs.json) which contains selected fields exported from the SOC evidence backup rather than results from a new execution of the historical attacks. Each exported row includes the original hashes for its associated run, ground-truth, analysis and evaluation files while the raw archives remain private.
 
-**B0** = `B-e023699cb9732ae9`; **B1** = `B-S4E1-CAND-20261119T141025Z`.
+The baseline identifiers used in this evaluation are **B0** (`B-e023699cb9732ae9`) and **B1** (`B-S4E1-CAND-20261119T141025Z`).
 
-## Metrics by Focus, Purpose and Baseline
+## Metrics by Focus, Purpose, and Baseline
 
 | Focus | Purpose | Baseline | Runs | TP | FP | FN | TN | Precision | Recall | F1 | FPR |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -22,22 +22,25 @@ The table is recomputed from [selected-runs.json](data/selected-runs.json), a fi
 | S5 | validation | B0 | 2 | 0 | 0 | 0 | 2 | N/A | N/A | N/A | 0.000 |
 | S6 | test | B0 | 2 | 1 | 0 | 0 | 1 | 1.000 | 1.000 | 1.000 | 0.000 |
 
-Precision = TP/(TP+FP); recall = TP/(TP+FN); F1 = 2TP/(2TP+FP+FN); FPR = FP/(FP+TN). A zero denominator is **N/A**, not zero or 100%. In particular, the positive-only S5 test has no measured test FPR. Its two negative controls are validation runs.
+Precision is calculated as `TP / (TP + FP)` and recall as `TP / (TP + FN)` while F1 uses `2TP / (2TP + FP + FN)` and the false-positive rate uses `FP / (FP + TN)`. Whenever a denominator is zero, the corresponding metric is reported as **N/A** rather than zero or 100%.
 
-F1 is computed directly from the counts here: the FN-only S2_CHAIN group is 0.000. The historical evaluator printed null for that group because its precision was undefined; the underlying counts and outcome are unchanged.
+The positive-only S5 test therefore has no measured test FPR while its 2 negative controls belong to the separate validation group and should remain identified as such.
 
-The B0 S1/S2/S4 groups each have one TP, one FN and one TN. The selected S2_CHAIN test is missed despite component activity. S4 B1 is a known-variant retest with no selected normal B1 run. These groups should not be pooled into a headline accuracy that hides their different purposes and baselines.
+For the FN-only `S2_CHAIN` group, calculating F1 directly from the counts produces `0.000` whereas the historical evaluator reported `null` because the group's precision was undefined. This difference concerns the presentation of F1 and does not change the underlying counts or the recorded missed outcome.
 
+The B0 groups for S1, S2 and S4 each contain 1 TP, 1 FN and 1 TN while the selected `S2_CHAIN` test remains a miss despite the presence of component activity. The S4 result under B1 is a retest of a known variant with no normal B1 run included in the selected set. These results remain grouped by focus, purpose and baseline so that a single headline accuracy does not conceal their different evaluation conditions.
 
-![Selected run inventory and grouped evaluation output](../screenshots/11-evaluation/A13-EVAL-02__selected-18-runs-and-grouped-metrics-a__309.png)
+<p align="center">
+  <img src="../screenshots/11-evaluation/A13-EVAL-02__selected-18-runs-and-grouped-metrics-a__309.png" alt="Inventory of the 18 selected runs and grouped evaluation output">
+</p>
 
-**Figure 309. Selected run inventory and grouped evaluation output.**
+<p align="center"><strong>Figure 309. Selected run inventory and grouped evaluation output.</strong></p>
 
-The archived selection lists the run identities used for this review. The public JSON/CSV preserve the corresponding labels and outcomes. Screenshots may also include auxiliary development runs; those images are linked in the evidence index but are not silently added to this table.
+The archived inventory identifies the runs selected for this review while the public JSON and CSV files preserve their corresponding labels and outcomes. Some screenshots also contain auxiliary development runs which remain linked in the evidence index without being added to the evaluation table.
 
 ## Reproduce the Tables
 
-From this project directory:
+Run the following commands from the project directory to generate the grouped summary and CSV output then execute the recovered runner tests:
 
 ```bash
 python3 evaluation/summarize.py
@@ -45,13 +48,15 @@ python3 evaluation/summarize.py --format csv
 python3 -m unittest discover -s src/runner -p test_runner.py -v
 ```
 
-The first two commands need only the public JSON and Python's standard library. The recovered runner tests require Linux (`fcntl`) and exercise normalization/correlation/policy logic with fixtures; they do not execute an end-to-end live network experiment.
+The first 2 commands generate the summary tables from the public JSON export using only Python's standard library. The recovered runner tests require Linux to support their `fcntl` dependency and use predefined test data to validate normalization, correlation and policy logic without running a live end-to-end network experiment.
 
-* [All 18 selected runs, CSV](data/selected-runs.csv)
-* [Machine-readable grouped metrics](data/grouped-metrics.json)
-* [Misses and tuning](tuning-and-misses.md)
-* [Timing and coverage limits](measurement-notes.md)
-* [Source provenance](data/source-provenance.json)
-* [Publication checks](publication-checks.md)
+The supporting files provide the individual outcomes, grouped metrics and interpretation notes:
+
+- [All 18 selected runs, CSV](data/selected-runs.csv)
+- [Machine-readable grouped metrics](data/grouped-metrics.json)
+- [Misses and tuning](tuning-and-misses.md)
+- [Timing and coverage limits](measurement-notes.md)
+- [Source provenance](data/source-provenance.json)
+- [Publication checks](publication-checks.md)
 
 [Back to the project overview](../README.md).
