@@ -1,20 +1,28 @@
 # Four-VM Deployment and Readiness
 
-This is the deployment sequence for the A13 lab, adapted from the supplied installation guide and checked against the configuration screenshots. The files in [configs](../configs/README.md) are mergeable examples. They do not replace existing whole-system configuration without review.
+This guide describes the deployment sequence for the four-VM A13 lab. It follows the supplied installation guide and the configurations shown in the review screenshots.
+
+The files in [configs](../configs/README.md) provide examples to merge into the existing configuration. Review each example before applying it as these files are not complete replacements for system configuration files.
 
 ## 1. Create the Network Attachments
 
-Create `A13_USER` and `A13_DMZ` as Internal Networks and `A13_SOC` as Host-Only. Set the host's SOC adapter to `192.168.30.20/24`, disable its DHCP service, and leave its default gateway empty.
+Create `A13_USER` and `A13_DMZ` as VirtualBox Internal Networks then create `A13_SOC` as a Host-Only network. Assign `192.168.30.20/24` to the physical host’s SOC adapter and leave its default gateway empty. Disable the VirtualBox DHCP service for `A13_SOC`.
 
-pfSense has four adapters: NAT/WAN, USER, DMZ, and SOC. Windows has one USER adapter. DMZ has one DMZ adapter. SOC has one SOC adapter. Match pfSense interfaces to adapter MAC addresses instead of assuming an `emX` name.
+Attach 4 adapters to pfSense: NAT/WAN, USER, DMZ and SOC. Each remaining VM uses 1 adapter connected to its assigned network:
 
-The recorded Windows endpoint is Server 2022. The DMZ configuration review identifies Ubuntu 24.04 LTS. Use guest resources that the host can actually sustain and retain an independent backup of a USB-hosted VDI.
+- Windows connects to USER.
+- Ubuntu DMZ connects to DMZ.
+- Ubuntu SOC connects to SOC.
 
-## 2. Establish Routing, Time, and Access
+When assigning pfSense interfaces match them to the adapter MAC addresses. Do not assume that a particular network will always use the same `emX` interface name.
 
-Assign the addresses in the [architecture table](architecture.md). Each VM has one default gateway through its corresponding pfSense interface. The host must not add a USER/DMZ bypass route.
+The lab uses Windows Server 2022 for the Windows endpoint and Ubuntu 24.04 LTS for the DMZ VM as confirmed by the configuration review. Allocate VM resources within the physical host’s capacity and keep an independent backup of any VDI stored on a USB drive.
 
-Use pfSense as the internal NTP source. On each Ubuntu VM, merge its Chrony source example and inspect:
+## 2. Establish Routing, Time and Access
+
+Assign the addresses listed in the [architecture table](architecture.md). Each VM should have 1 default route through its corresponding pfSense interface. Keep USER and DMZ traffic on this routed path by avoiding bypass routes through the physical host.
+
+Configure pfSense as the internal NTP source. On each Ubuntu VM, merge the appropriate Chrony source example then inspect the network and time settings:
 
 ```bash
 hostname
@@ -24,20 +32,33 @@ chronyc -n sources -v
 chronyc tracking
 ```
 
-Expected: the assigned subnet and one default route, a selected internal time source, and a normal synchronization state. On Windows, use `Get-NetIPConfiguration`, `w32tm /query /source`, and `w32tm /query /status`.
+The output should show the assigned subnet, 1 default route, a selected internal time source and a normal synchronization state.
 
+On Windows, inspect the equivalent settings with:
 
-![DMZ configured NTP source and current synchronization](../screenshots/14-vm-configuration/A13-CFG-07__dmz-chrony-source-and-current-synchronization__349.png)
+```powershell
+Get-NetIPConfiguration
+w32tm /query /source
+w32tm /query /status
+```
 
-**Figure 349. DMZ configured NTP source and current synchronization.**
+<p align="center">
+  <img src="../screenshots/14-vm-configuration/A13-CFG-07__dmz-chrony-source-and-current-synchronization__349.png" alt="DMZ configured NTP source and current synchronization">
+</p>
 
-The selected source is the DMZ gateway and Chrony reports a normal state at the review time. This supports current readiness. It does not repair timestamps already recorded during an earlier clock error.
+<p align="center">
+  <strong>Figure 349. DMZ configured NTP source and current synchronization.</strong>
+</p>
 
-Use the [firewall policy](firewall-policy.md) to establish the ordered permits/denies and temporary enrollment path before installing Agents.
+The screenshot confirms that Chrony was synchronized with the DMZ gateway at the time of review although timestamps recorded before synchronization may still reflect the earlier clock error.
+
+Before installing the Wazuh Agents, configure the permit and deny rules in the order specified by the [firewall policy](firewall-policy.md) including the temporary access needed for Agent enrollment.
 
 ## 3. Install the DMZ Services
 
-Install Nginx, Python, OpenSSH, dnsmasq, Suricata, and the matching Wazuh Agent. Create the low-privilege `a13web` service account and confirm that the Wazuh Agent has created its `wazuh` group. Then prepare the synthetic directories before installing the reference app:
+Install Nginx, Python, OpenSSH, dnsmasq, Suricata and the matching Wazuh Agent. Create the low-privilege `a13web` service account and confirm that Agent installation has created the `wazuh` group.
+
+From a local copy of this project on the DMZ VM, prepare the application directories and install the reference app:
 
 ```bash
 sudo install -d /opt/a13
@@ -47,15 +68,23 @@ sudo install -m 644 src/dmz/web_lab.py /opt/a13/web_lab.py
 sudo python3 -m py_compile /opt/a13/web_lab.py
 ```
 
-Run these copy commands from a copy of this project on DMZ. Create `a13web` and confirm the `wazuh` group first. Install the service unit, merge Nginx and DNS examples, and validate with `nginx -t`, `dnsmasq --test`, and Suricata's configuration test before restarting services. Enable realtime FIM on `/opt/a13/lab-data`; prepare the separate SSH fixture path for `labuser`.
+Install the application service unit then merge the Nginx and DNS configuration examples. Run `nginx -t`, `dnsmasq --test` and Suricata’s configuration test before restarting the services.
 
-Create `testerA` and `testerB` with `htpasswd` interactively. Authenticate `/api/records/`, `/lab/cv-upload`, and `/lab/beacon`; Nginx must overwrite the actor header using `$remote_user`. Add request IDs to both Nginx and app audit. The backend remains loopback-only.
+Enable realtime FIM for `/opt/a13/lab-data` and prepare the separate SSH fixture path used by `labuser`.
+
+Create the `testerA` and `testerB` credentials interactively with `htpasswd`. Require authentication for `/api/records/`, `/lab/cv-upload` and `/lab/beacon`. Configure Nginx to overwrite the actor header with `$remote_user` so that the application receives the authenticated identity.
+
+Include request IDs in both the Nginx logs and application audit records. Keep the application backend bound to loopback.
 
 ## 4. Install Collection and ELK on SOC
 
-Install Wazuh Manager and the three matching Elastic components. Preserve the observed version set when reproducing this batch. Merge Manager JSON/archive settings, the pfSense rsyslog receiver, the custom rules, and both Logstash pipeline definitions.
+Install Wazuh Manager, Elasticsearch, Logstash and Kibana on the SOC VM. When reproducing this batch, retain the version set recorded in the lab evidence.
 
-Give Logstash read access through the appropriate group and directory permissions. Use persistent sincedb files. Archives feed the runner; they are not automatically an Elasticsearch input.
+Merge the Manager JSON and archive settings, the pfSense rsyslog receiver, the custom Wazuh rules and both Logstash pipeline definitions. Give Logstash the required read access through the appropriate groups, directory permissions and configure persistent sincedb files.
+
+The Manager archives supply events to the Python runner. They do not become an Elasticsearch input automatically.
+
+Validate the configuration and check the core services:
 
 ```bash
 sudo /var/ossec/bin/wazuh-analysisd -t
@@ -65,24 +94,43 @@ sudo -u logstash /usr/share/logstash/bin/logstash --path.settings /etc/logstash 
 systemctl is-active wazuh-manager elasticsearch logstash kibana
 ```
 
-Expected: successful configuration checks and active core services. Native Wazuh Indexer/Dashboard/Filebeat are not required by this A13 route. Do not start a second indexer on the same ports merely to reproduce a GUI screenshot.
+The configuration checks should complete successfully and all 4 core services should report `active`.
 
+This A13 ingestion route does not require native Wazuh Indexer, Wazuh Dashboard or Filebeat. Avoid starting a second indexer on the same ports solely to reproduce a GUI screenshot.
 
-![SOC core services and agent-health review](../screenshots/00-environment/A13-ENV-10__soc-services-and-agent-health__017.png)
+<p align="center">
+  <img src="../screenshots/00-environment/A13-ENV-10__soc-services-and-agent-health__017.png" alt="SOC core services and agent-health review">
+</p>
 
-**Figure 017. SOC core services and agent-health review.**
+<p align="center">
+  <strong>Figure 017. SOC core services and agent-health review.</strong>
+</p>
 
-This readiness snapshot checks the services and Agent connection state together. Service activity is a prerequisite for collection; the later scenario pages provide the separate evidence that particular test events reached the pipeline.
+This snapshot records the service status and Agent connection state together. Active services establish collection readiness. The scenario evidence later confirms whether the specific test events reached the pipeline.
 
 ## 5. Configure Windows Telemetry
 
-Install the Wazuh Agent and Sysmon inside VM2. Merge the [agent fragments](../configs/windows/ossec-agent-fragments.xml) and the focused [Sysmon configuration](../configs/windows/sysmon-a13.xml). Keep the physical host outside the monitored test scope.
+Install the Wazuh Agent and Sysmon inside Windows VM2. Merge the [Agent configuration fragments](../configs/windows/ossec-agent-fragments.xml) and the focused [Sysmon configuration](../configs/windows/sysmon-a13.xml). Keep the physical host outside the monitored test scope.
 
-Check `Get-Service WazuhSvc,Sysmon64`, then inspect Sysmon Event ID 1 and selected Event ID 3 records. On SOC, `sudo /var/ossec/bin/agent_control -l` must identify `A13_DMZ` and `A13_WIN`; a legacy enrollment is not a substitute for either.
+Check the Windows services:
+
+```powershell
+Get-Service WazuhSvc,Sysmon64
+```
+
+Then inspect Sysmon Event ID 1 and the selected Event ID 3 records to confirm that the expected telemetry is available.
+
+On SOC, check Agent enrollment and connectivity:
+
+```bash
+sudo /var/ossec/bin/agent_control -l
+```
+
+The list must identify `A13_DMZ` and `A13_WIN`. A legacy enrollment does not substitute for either of these lab Agents.
 
 ## 6. Install and Check the Runner
 
-On SOC, copy the recovered runner and wrapper to their documented paths, then run offline checks:
+From a local copy of this project on SOC, install the recovered runner, its test file and the command wrapper:
 
 ```bash
 sudo install -d -m 750 /opt/a13/scenarios /opt/a13/evidence
@@ -92,12 +140,16 @@ sudo install -m 750 src/runner/a13-run /usr/local/sbin/a13-run
 python3 src/runner/test_runner.py
 ```
 
-Expected: 24 tests pass. These are logic tests, not 24 live attacks. The old `a13_engine.py` collect-only service is distinct from `a13-run`; do not enable a second response loop.
+The expected result is **24 passing logic tests**. These checks validate runner logic and do not represent 24 live attacks.
+
+The older `a13_engine.py` collect-only service is separate from `a13-run`. Keep their roles distinct and avoid enabling a second response loop.
 
 ## 7. Validate One Event Before a Scenario
 
-Generate one harmless HTTP request on Windows. Check app/Nginx audit on DMZ, the corresponding Manager archive record, and any alert expected by the chosen test. Confirm Kibana's data view and absolute time range. Then proceed to [baseline and run control](run-workflow.md).
+Generate 1 harmless HTTP request from Windows. Follow that request through the application and Nginx audit records on DMZ then locate the corresponding record in the Wazuh Manager archive. If the chosen test is expected to generate an alert, verify that alert as well.
 
-For SSH, prove that `/var/log/auth.log` contains the intended failed and accepted events. Do not collect the same authentication stream a second time through journald and count both copies.
+In Kibana, select the appropriate data view and an absolute time range that includes the request. Once the event path is verified, continue to [baseline and run control](run-workflow.md).
 
-[Back to the project overview](../README.md).
+For SSH tests, confirm that `/var/log/auth.log` contains the intended failed and accepted authentication events. Avoid collecting the same authentication stream again through journald and counting the duplicate records as separate events.
+
+[← Back to the project overview](../README.md)
