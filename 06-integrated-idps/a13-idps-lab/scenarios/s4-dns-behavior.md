@@ -1,51 +1,56 @@
 # S4 — DNS Tunneling-Like Behavior and Tuning
 
-## Controlled Payload and Gates
+## Controlled Payload and Detection Conditions
 
-The Windows client encodes a synthetic 2,048-byte payload into queries in the owned `a13.test` zone. A lab receiver checks sequence completeness and the reconstructed checksum. This demonstrates query-based transport inside the lab; it is not Internet data exfiltration.
+The Windows client encodes a synthetic **2,048-byte payload** into DNS queries within the lab-controlled `a13.test` zone while a receiver checks the fragment sequence and the checksum of the reconstructed payload. This demonstrates query-based data transfer inside the lab rather than Internet data exfiltration.
 
-B0 requires all four features within 60 seconds:
+Under B0, all 4 feature conditions must be satisfied within the same 60-second window:
 
-| Feature | B0 gate |
+| Feature | B0 threshold |
 |---|---:|
 | Query count | ≥ 52 |
 | Maximum label length | ≥ 44 |
 | Mean label entropy | ≥ 3.5299977471 |
 | Unique-name ratio | ≥ 0.8 |
 
-Entropy is a Shannon-entropy feature of query labels. A long label by itself is insufficient. `DNS_POLICY`, which checks permitted zone/type, is a separate specification signal.
+The entropy feature uses Shannon entropy calculated from query labels while the combined conditions prevent a long label alone from satisfying S4. `DNS_POLICY` separately checks whether the zone and query type comply with the permitted DNS contract and remains a specification signal distinct from the S4 anomaly detection.
 
-## Positive and Normal Control
+## Positive Run and Normal Control
 
-`S4_A1_20261118T141249Z` produced TP. The receiver preserved 66 fragments, sequence 0–65, and a matching reconstructed checksum. `S4_N_20261118T135743Z` included ordinary app names and long backup-like labels and produced TN.
+The positive run, `S4_A1_20261118T141249Z` was evaluated as TP with the receiver recording **66 fragments**, a complete sequence from **0 to 65** and a matching reconstructed checksum. The normal control, `S4_N_20261118T135743Z`, included ordinary application names and long backup-like labels and was evaluated as TN.
 
+<p align="center">
+  <img src="../screenshots/06-s4/A13-S4-02__saved-receiver-fragments-and-checksum__172.png" alt="Receiver fragment sequence and checksum verification for the positive S4 run">
+</p>
 
-![Receiver verification for the positive S4 run](../screenshots/06-s4/A13-S4-02__saved-receiver-fragments-and-checksum__172.png)
+<p align="center"><strong>Figure 172. Receiver verification for the positive S4 run.</strong></p>
 
-**Figure 172. Receiver verification for the positive S4 run.**
-
-The complete fragment sequence and checksum corroborate the synthetic behavior independently of the detector label. They establish what was sent and reconstructed; the feature and incident records separately establish detection.
+The complete fragment sequence and matching checksum confirm the synthetic payload transfer independently of the detector's label while the saved feature and incident records provide the separate evidence needed to establish whether S4 was detected.
 
 ## Shorter-Label Miss and Retest
 
-The variant `S4_E1_20261119T134433Z` delivered the same-sized synthetic payload using 164 shorter fragments. Its peak window had 59 queries, maximum label length 20, mean entropy about 3.816, and unique ratio 1. The label-length gate failed, and the confirmed run was FN.
+The variant `S4_E1_20261119T134433Z` delivered the same-sized synthetic payload using **164 shorter fragments** but was evaluated as FN after failing B0's label-length condition. Its peak window contained **59 queries**, a maximum label length of **20**, mean entropy of approximately **3.816** and a unique-name ratio of **1**.
 
+<p align="center">
+  <img src="../screenshots/06-s4/A13-S4-05__pretune-thresholds-and-peak__184.png" alt="B0 DNS thresholds compared with the observed peak features of the shorter-label variant">
+</p>
 
-![Pre-tuning DNS gates and observed peak](../screenshots/06-s4/A13-S4-05__pretune-thresholds-and-peak__184.png)
+<p align="center"><strong>Figure 184. Pre-tuning DNS thresholds and observed peak.</strong></p>
 
-**Figure 184. Pre-tuning DNS gates and observed peak.**
+Because all 4 conditions must be satisfied together, the passing query-count, entropy and uniqueness values cannot compensate for a maximum label length of 20 against B0's threshold of 44. The receiver still confirms delivery of the payload so the absent target incident remains a detector miss rather than evidence that the test was not executed.
 
-The other DNS features do not compensate for maximum label length 20 being below B0’s 44. The receiver still confirms delivery, so the missing target incident is retained as a detector miss rather than dismissed as an unexecuted test.
+Baseline B1, identified as `B-S4E1-CAND-20261119T141025Z`, changes only `dns_max_label` from 44 to 20 while preserving the remaining DNS thresholds. The retest, `S4_E1_POSTTUNE_20261119T144838Z`, then produced TP with **164 reconstructed fragments** and the same payload SHA-256:
 
-B1 (`B-S4E1-CAND-20261119T141025Z`) changes only `dns_max_label` from 44 to 20. `S4_E1_POSTTUNE_20261119T144838Z` then produced TP, with 164 reconstructed fragments and the same payload SHA-256:
+```text
+5617bdcad5a90ed33516d60770271aef100e509eb5796e6fa17fb319699bd5ed
+```
 
-`5617bdcad5a90ed33516d60770271aef100e509eb5796e6fa17fb319699bd5ed`
+<p align="center">
+  <img src="../screenshots/06-s4/A13-S4-06__posttune-receiver-and-tp-evaluation__192.png" alt="Post-tuning receiver verification and true-positive S4 evaluation">
+</p>
 
+<p align="center"><strong>Figure 192. Post-tuning receiver check and target result.</strong></p>
 
-![Post-tuning receiver check and target result](../screenshots/06-s4/A13-S4-06__posttune-receiver-and-tp-evaluation__192.png)
-
-**Figure 192. Post-tuning receiver check and target result.**
-
-The matching payload and fragment count make the before/after comparison meaningful. This is a retest of a known missed variant under a new baseline. No normal B1 retest is present in the selected set, so the evidence supports restored coverage for this case without proving unchanged false-positive behavior.
+The matching payload hash and fragment count support the before-and-after comparison with the TP demonstrating restored detection for this known shorter-label variant under B1. Since the selected set contains no normal B1 retest, the result does not establish that false-positive behavior remained unchanged after tuning.
 
 [All S4 screenshots](../screenshots/06-s4/README.md) · [Tuning and misses](../evaluation/tuning-and-misses.md)
