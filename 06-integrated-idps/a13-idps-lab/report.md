@@ -2,99 +2,104 @@
 
 ## 1. Purpose and Scope
 
-I built A13 to connect detection engineering with a complete, reviewable response workflow for UIT's intrusion-detection and prevention coursework. The system collects endpoint, application and firewall observations, applies three detection approaches, correlates multistage behavior, and verifies temporary containment and recovery.
+I built A13 to connect detection engineering with a complete, reviewable response workflow for UIT's intrusion-detection and prevention coursework. The system collects endpoint, application and firewall observations, applies 3 detection approaches, correlates multistage behavior and verifies temporary containment and recovery.
 
-The evidence covers an owned four-VM lab. It retains normal controls, missed detections and a threshold retest. The selected results demonstrate specific lab behavior; they do not estimate performance for an enterprise fleet.
+The experiments were conducted in an owned four-VM lab and retain normal controls, missed detections and a threshold retest, so the selected findings describe specific lab behavior rather than estimated performance across an enterprise fleet.
 
 ## 2. Architecture
 
-VM1 is the pfSense gateway. VM2 is the Windows endpoint on `192.168.10.10`. VM3 is the Ubuntu DMZ on `192.168.20.10`. VM4 is the Ubuntu SOC on `192.168.30.10`. Their USER, DMZ and SOC networks terminate on separate pfSense interfaces. The administration host uses the SOC Host-Only network.
+VM1 runs pfSense as the gateway, while VM2 is the Windows endpoint at `192.168.10.10`, VM3 hosts the Ubuntu DMZ at `192.168.20.10` and VM4 hosts the Ubuntu SOC at `192.168.30.10`. Their USER, DMZ and SOC networks connect to separate pfSense interfaces, while the administration host accesses SOC through the Host-Only network.
 
-DMZ runs Nginx, the loopback Python web application, SSH, DNS, Suricata and a Wazuh Agent. SOC runs Wazuh Manager, the A13 runner and ELK. This separates monitored service execution from analysis. The observed endpoint is Windows Server 2022; the installation guide's Windows 11 option is not the OS shown in the final screenshots.
+The DMZ hosts Nginx, the loopback-bound Python web application, SSH, DNS, Suricata and a Wazuh Agent, while SOC runs Wazuh Manager, the A13 runner and ELK, keeping monitored service execution separate from analysis. The recorded Windows endpoint runs Windows Server 2022 rather than the Windows 11 guest option described in the installation guide.
 
-See the [Mermaid architecture](docs/architecture.md) for the network drawing and traffic planes. Suricata is a passive IDS. The prevention action is a pfSense rule/table change, not inline Suricata blocking.
+The [architecture and traffic flow](docs/architecture.md) page explains the network layout and traffic paths with Suricata operating as a passive IDS and pfSense providing enforcement through firewall rule and table changes.
 
 ## 3. Collection and Investigation
 
-Agents send endpoint and DMZ logs to Manager. pfSense filterlog reaches SOC through rsyslog. The runner normalizes Manager archives and FIM alerts into a common event model while retaining raw references. Canonical SSH failures come from DMZ auth.log to avoid counting duplicated wrappers as independent authentication attempts.
+Windows and DMZ Agents forward their logs to Wazuh Manager, while pfSense filterlog reaches SOC through rsyslog. The runner normalizes Manager archives and FIM alerts into a common event model while retaining raw source references using DMZ `auth.log` as the canonical source of SSH failures so that duplicated wrappers are not counted as independent authentication attempts.
 
-Detection records pass through `custom.jsonl`, Wazuh rule 110101 and `alerts.json` to Logstash. Incidents, responses and verifications take the separate `scenario-direct.jsonl` route. Both routes reach Elasticsearch `a13-events-*` and Kibana. Therefore the original A13 index is not a copy of every Manager archive record.
+Detection records pass through `custom.jsonl`, Wazuh rule `110101` and `alerts.json` before reaching Logstash, while incidents, responses and verifications follow the separate `scenario-direct.jsonl` route. Both routes feed Elasticsearch `a13-events-*` and Kibana without making the original A13 indexes a complete copy of every Manager archive record.
 
-A recorded DNS_POLICY example retains the same A13 event ID from emission to Manager alert and Kibana. Independent Windows FIM checks also compare native file hashes with the indexed alert. Those comparisons validate named records rather than assuming that a populated dashboard proves complete telemetry.
+A recorded `DNS_POLICY` example retains the same A13 event ID across runner emission, the Manager alert and Kibana, while independent Windows FIM checks compare native file hashes with the indexed alert. These comparisons validate the matched records without assuming that a populated dashboard establishes complete telemetry collection.
 
 ## 4. Detection and Correlation
 
-A frozen baseline defines the run's window gates. Signature checks identify known patterns such as the HTTP marker and SSH failure burst. Anomaly checks combine port/deny behavior, DNS features and periodic beacon features. Specification checks compare behavior with allowed methods, zones and the independent record-ownership contract.
+A frozen baseline fixes the window thresholds used by each run, while signature checks identify known patterns such as the HTTP marker and Wazuh authentication patterns. Anomaly checks assess port and deny behavior, SSH failure counts, DNS features and periodic beacon features, while specification checks compare observed behavior with permitted methods, DNS zones and the independent record-ownership contract.
 
-The runner emits signals and at most one incident per target type per run. S1 requires denied-port fan-out followed by a permitted service observation. S2_CHAIN additionally needs accepted lab authentication, impact and matching FIM. S3 requires a real non-owner record change. S6 requires reconnaissance before the credential/impact stage and then web abuse within 600 seconds.
+The runner emits signals and at most one incident per target type in each run with S1 requiring denied-port fan-out followed by permitted service activity and `S2_CHAIN` additionally requiring accepted lab authentication, file impact and matching FIM evidence. S3 requires an actual non-owner record modification, while S6 requires reconnaissance followed by the credential and impact stage then web abuse within 600 seconds.
 
-This distinction matters: the S6 negative control retains S2 and S3 component incidents while remaining negative for the campaign. The selected positive records `marker_checked=false`; optional marker consistency must not be described as a mandatory condition of that run.
+The S6 negative control illustrates this distinction by retaining S2 and S3 component incidents without satisfying the complete campaign target. The selected positive run also records `marker_checked=false` so optional campaign-marker consistency must not be presented as a mandatory condition of that result.
 
 ## 5. S5 Upload-to-Beacon Analysis
 
-S5 uses two Windows local accounts on one source VM. The uploader maps to HTTP actor testerA and the beaconer to testerB. Both send requests to the DMZ, so this is same-host correlation rather than lateral movement between two endpoints.
+S5 uses 2 Windows local accounts on one source VM with the uploader operating as HTTP actor `testerA` and the beaconer as `testerB`. Both send requests to the DMZ making this a same-host correlation experiment rather than lateral movement between 2 endpoints.
 
-The upload is an inert 33-byte literal named cv.pdf with declared type application/pdf. It starts with MZ and places the PDF marker at offset 25. These bytes model a mismatch; they do not form a valid executable or prove a parsed PDF. The service records HTTP 202, safe_fixture=true, stored=false and executed=false.
+The upload fixture is an inert **33-byte literal** named `cv.pdf` with the declared content type `application/pdf`, beginning with `MZ` and placing the PDF marker at byte offset 25. These bytes model a signature mismatch without forming a valid executable or establishing a successfully parsed PDF and the service returns HTTP `202` while recording `safe_fixture=true`, `stored=false` and `executed=false`.
 
-Nginx authenticates the actor and overwrites the backend identity header. A unique request ID joins each application/access-log pair. Pairing also checks actor, status, source, target and a one-second timestamp tolerance. At least eight testerB beacon pairs must follow the testerA upload within 60 seconds, with interval CV ≤ 0.25, size CV ≤ 0.15 and baseline URI frequency ≤ 0.01.
+Nginx authenticates the HTTP actor and overwrites the backend identity header, while a unique request ID connects each application/access-log pair. Pairing also checks actor, status, source, target and a one-second timestamp tolerance after which at least 8 `testerB` beacon pairs must follow the `testerA` upload within 60 seconds with interval CV ≤ `0.25`, response-size CV ≤ `0.15` and baseline URI frequency ≤ `0.01`.
 
+<p align="center">
+  <img src="screenshots/07-s5/A13-S5-04-S5-05__paired-requests-and-beacon-timing__203.png" alt="S5 application and access-log pairing with upload-to-beacon timing">
+</p>
 
-![S5 request pairing and beacon timing](screenshots/07-s5/A13-S5-04-S5-05__paired-requests-and-beacon-timing__203.png)
+<p align="center"><strong>Figure 203. S5 request pairing and beacon timing.</strong></p>
 
-**Figure 203. S5 request pairing and beacon timing.**
+The selected final test preserves 1 upload and 8 paired beacons, providing service-side coverage for those request IDs. The access-log calculation uses second-resolution timestamps, while the incident detail uses finer paired times so both can satisfy the interval condition without their CV values being interchangeable.
 
-The selected final test preserves one upload and eight paired beacons. The access-log calculation uses second-resolution timestamps; the incident detail uses the finer paired times. Both pass the interval gate, but their CV values are not interchangeable. This is scoped service-side coverage for the selected request IDs.
+The final S5 test is TP and alert-only, while the normal-fixture and same-actor controls are validation TNs that remain outside its test denominator. Its saved **40.859-second** latency starts at the manual `ATTACK_START` after the upload and must therefore not be described as upload-to-detection delay.
 
-The final S5 test is TP and alert-only. A normal-fixture control and a same-actor control are validation TNs. They remain separate from the test denominator. Its saved 40.859-second latency starts at the manual ATTACK_START, after the upload, and must not be labeled upload-to-detection delay.
-
-A separate S5 response run demonstrates that IP containment blocks both local users. Candidate source/path/fixture-hash values from another validation artifact remain review-only lab observations, not confirmed malware IOCs.
+A separate response run demonstrates that source-IP containment affects both local users because they share one address. Candidate source-IP, path and fixture-hash values from another validation artifact remain review-only lab observations rather than confirmed malware IOCs.
 
 ## 6. Evaluation and Tuning
 
-The SOC backup supplies 18 selected runs across nine focus/purpose/baseline groups. B0 S1, S2 and S4 each contain one TP, one FN and one TN. S3 and S6 each have one TP and one TN. The selected S2_CHAIN test is FN. S5 has one positive test and two negative validation controls; the S4 B1 retest has one TP and no selected normal B1 run.
+The evaluation uses **18 selected runs** from the SOC backup across **9 groups defined by focus, purpose and baseline**. Under B0, S1, S2 and S4 each contain 1 TP, 1 FN and 1 TN, while S3 and S6 each contain 1 TP and 1 TN.
 
-These groups have different targets and purposes, so I report their counts and metrics separately. Missing denominators are N/A. The small selected set and the lack of an independent normal B1 retest limit any claim about general false-positive behavior.
+The selected `S2_CHAIN` test is FN, while S5 contains 1 positive test and 2 negative validation controls. The S4 retest under B1 contributes 1 TP without a selected normal B1 run so these outcomes remain separated according to their targets, purposes and baselines.
 
-The S4 shorter-label variant reconstructed the synthetic payload while missing the original 44-character label gate. B1 lowered only that gate to 20. The retest reconstructed the same 2,048-byte payload with 164 fragments and produced TP.
+I report the counts and metrics by group with metrics whose denominators are zero shown as `N/A`. The small selected set and the absence of an independent normal B1 retest limit any conclusion about general false-positive behavior.
 
+The shorter-label S4 variant reconstructed the synthetic payload but failed B0's 44-character label threshold, prompting a controlled change that lowered only this threshold to 20 in B1. The retest reconstructed the same **2,048-byte payload** from **164 fragments** and produced TP.
 
-![S4 threshold change and matched payload](screenshots/11-evaluation/A13-EVAL-03__threshold-diff-and-identical-payload__314.png)
+<p align="center">
+  <img src="screenshots/11-evaluation/A13-EVAL-03__threshold-diff-and-identical-payload__314.png" alt="S4 threshold comparison with the same reconstructed payload before and after tuning">
+</p>
 
-**Figure 314. S4 threshold change and matched payload.**
+<p align="center"><strong>Figure 314. S4 threshold change and matched payload.</strong></p>
 
-The unchanged payload checksum supports a controlled before/after comparison. The new outcome demonstrates coverage of this known variant under B1. It does not replace the B0 FN or establish performance on unseen traffic.
+The unchanged payload checksum supports the before-and-after comparison with the new outcome demonstrating detection of this known variant under B1. The original B0 FN remains unchanged and the retest does not establish performance on unseen traffic.
 
-S1's slow/lower-volume variant and S2's slow failures remain misses under B0. A later successful S2_CHAIN development run is documented separately from its selected test FN. This preserves what the experiments actually established.
+S1's slower, lower-volume variant and S2's slow authentication sequence remain misses under B0, while the later successful `S2_CHAIN` development run is documented separately from its selected test FN so that the evaluation preserves what each experiment established.
 
 ## 7. Containment and Recovery
 
-Response requires an authorized run profile, matching target, enabled response flag, valid frozen baseline and a bounded TTL. The runner restricts its PF command to the fixed Windows source. A forced SSH command calls the firewall helper, which manages the table, response metadata, state removal and expiry reconciliation.
+Response requires an authorized run profile, a matching target, an enabled response flag, a valid frozen baseline, a bounded TTL with the runner restricting PF operations to the fixed Windows source. A forced SSH command invokes the firewall helper, which manages table entries, response metadata, state removal and expiry reconciliation.
 
-Verification separates intent, table membership, PF enforcement and fresh client behavior. A table-present record alone cannot prove blocking; PF counters and new service requests are required. Recovery must test a service that the restored policy permits.
+Verification distinguishes the intended action, table membership, firewall enforcement and fresh client behavior, since a table-present record alone does not establish that traffic was blocked. Matching PF counter observations and new service requests are required to assess the network effect, while recovery must be checked against a service permitted by the restored policy.
 
+<p align="center">
+  <img src="screenshots/11-evaluation/A13-EVAL-04__s6-detection-response-and-recovery-bounds__316.png" alt="S6 detection and response timestamps with sampled containment recovery bounds">
+</p>
 
-![S6 detection, response and sampled recovery bounds](screenshots/11-evaluation/A13-EVAL-04__s6-detection-response-and-recovery-bounds__316.png)
+<p align="center"><strong>Figure 316. S6 detection, response and sampled recovery bounds.</strong></p>
 
-**Figure 316. S6 detection, response and sampled recovery bounds.**
+The saved **347.792-second** latency covers the staged campaign, while the **0.735-second** gap between detection emission and the response record does not measure firewall-enforcement latency. The last table-present and first table-absent samples leave a **112.798-second** observation interval, preventing the exact removal time from being identified or a TTL overrun from being established.
 
-The 347.792-second saved latency covers the staged campaign. The 0.735-second gap to a response record is not an enforcement benchmark. Last-present and first-absent samples leave a 112.798-second observation interval, so the record does not prove a TTL overrun.
-
-The historical block-window review found five Windows and seventeen DMZ archive records and a DMZ-local health 200. This supports observed telemetry delivery and local availability during containment, without proving continuous Active status at every instant.
+The historical block-window review found 5 Windows records and 17 DMZ records in the Manager archives and also identified a DMZ-local health request returning HTTP `200`. These observations support telemetry delivery and local service availability at the recorded times without establishing continuous Agent Active status throughout containment.
 
 ## 8. Supplementary Checks and Limits
 
-A standalone Sysmon whoami process was matched between Windows and Manager by ProcessGuid, Event ID and Windows Record ID. It was absent from the original A13 index, then imported into a separate review index with preserved event time, source hash and December 3 import metadata. The copy supports later inspection rather than retrospective real-time-indexing claims.
+A standalone Sysmon `whoami` process event was matched between Windows and Manager using `ProcessGuid`, Event ID and Windows Record ID. Because it was absent from the original A13 index, a copy was imported into a separate review index with its event time, source hash and December 3 import metadata preserved, supporting later inspection without presenting the copy as evidence of original real-time indexing.
 
-The native Wazuh GUI review confirms two A13 Agents Active and available custom rules on December 3. Its native indexer does not contain the full November scenario history. Kibana remains the core historical interface; a current Agent summary cannot prove scenario execution.
+The native Wazuh GUI review shows 2 A13 Agents as Active and the custom rules available on December 3, while its native indexer does not contain the full November scenario history. Kibana remains the core historical investigation interface and the current Agent summary documents management status rather than proving that the scenarios were executed.
 
-Offline Suricata replay detected the same marker in control, segmented and fragmented PCAPs. The checks used disabled checksum validation and are not live IPS or universal anti-evasion results. The recovered 24-test runner suite passes, but fixtures do not replace end-to-end deployment validation.
+Offline Suricata replay detected the same marker in the control, segmented and fragmented PCAPs with checksum validation disabled for those checks. These results concern the tested offline cases rather than live IPS enforcement or universal resistance to evasion just as the recovered runner's 24 passing fixture-based tests do not replace end-to-end deployment validation.
 
-The runner is finite and file-polled, with fixed lab identities and contracts. Source/receipt/index time, corrected clocks, timestamp precision and collection gaps constrain latency and attribution. These limits are part of the findings and guide the next iteration: broader normal controls, independent variants, persistent state and stronger required-field validation.
+The runner uses finite observation periods and file polling with fixed lab identities and contracts, while differences between source, receipt and index time, together with clock corrections, timestamp precision and collection gaps, constrain latency and attribution. These findings guide the next iteration toward broader normal controls, independent attack variants, persistent state and stronger validation of required fields.
 
 ## 9. Evidence and Supporting Sources
 
-The report is derived from the supplied project description, installation and execution guides, classified screenshots and selected SOC backup. The GitHub project links the scenario analyses, grouped metrics, image provenance and source inventory for each finding.
+This report draws on the project description, installation and execution guides, classified screenshots and selected SOC backup with the repository connecting each finding to its scenario analysis, grouped metrics, image provenance and source inventory.
 
-Technical interpretation is supported by the [Wazuh integration guide](https://documentation.wazuh.com/current/integrations-guide/elastic-stack/index.html), [Microsoft Sysmon documentation](https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-events), [Netgate firewall troubleshooting](https://docs.netgate.com/pfsense/en/latest/troubleshooting/firewall.html), [Suricata 7 options](https://docs.suricata.io/en/suricata-7.0.17/command-line-options.html) and [OWASP file-upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html). These explain mechanisms; the lab results come from the supplied evidence.
+Technical interpretation is supported by the [Wazuh integration guide](https://documentation.wazuh.com/current/integrations-guide/elastic-stack/index.html), [Microsoft Sysmon documentation](https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-events), [Netgate firewall troubleshooting](https://docs.netgate.com/pfsense/en/latest/troubleshooting/firewall.html), [Suricata 7 options](https://docs.suricata.io/en/suricata-7.0.17/command-line-options.html), and [OWASP file-upload guidance](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) while the experimental results come from the project's recorded evidence.
 
 [Back to the project overview](README.md).
